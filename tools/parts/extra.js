@@ -94,7 +94,8 @@ function svgImg(s,px){return new Promise(ok=>{if(!s)return ok(null);
     const im=new Image();im.onerror=()=>ok(null);
     im.onload=()=>{try{const c=document.createElement('canvas');c.width=c.height=px;const x=c.getContext('2d');x.drawImage(im,0,0,px,px);x.getImageData(0,0,1,1);ok(c)}catch(e){ok(null)}};
     im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(el))}catch(e){ok(null)}})}
-async function applyDesign(d){
+let lastAI=null;
+async function applyDesign(d){lastAI=d;
   const [pi,ei]=await Promise.all([svgImg(d.pattern_svg,256),svgImg(d.emblem_svg,512)]),p=d.palette;
   THEMES.ai={bg:p.bg,bg2:p.bg2,gold:p.accent,ink:p.ink,greet:d.greeting||d.name,motif:'custom',glyph:d.glyph||'',patternImg:pi,emblemImg:ei};
   const o=$('aiopt');o.hidden=false;o.textContent='AI: '+d.name;$('theme').value='ai';$('style').value=d.style;
@@ -106,7 +107,7 @@ async function applyDesign(d){
   [p.bg,p.bg2,p.accent,p.ink].forEach(col=>{const s=document.createElement('span');s.className='sw';s.style.background=col;s.title=col;tx.appendChild(s)});
   const w=document.createElement('div');w.textContent=d.why||'';tx.appendChild(w);
   const st={lantern:'Chinese lantern',pumpkin:'8-sided petal box',tuck:'reverse tuck end box'}[d.style];
-  const f=document.createElement('small');f.textContent=`Structure: ${st}. Change anything below; the dieline stays print-ready.`;tx.appendChild(f);
+  const f=document.createElement('small');f.textContent=`Structure: ${st}. The dieline stays print-ready; board and inner parts are below.`;tx.appendChild(f);
   card.appendChild(tx);m.appendChild(card);
 }
 async function makeDesign(){
@@ -126,3 +127,12 @@ async function makeDesign(){
   btn.disabled=false;btn.textContent='Generate design'}
 $('dgo').onclick=makeDesign;
 $('dprompt').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)){e.preventDefault();makeDesign()}});
+
+/* ---- AI and preset are separate modes ---- */
+const preset={style:$('style').value,theme:$('theme').value};
+$('style').addEventListener('input',()=>{preset.style=$('style').value});
+$('theme').addEventListener('input',()=>{if($('theme').value!=='ai')preset.theme=$('theme').value});
+function setMode(ai){$('tabai').setAttribute('aria-selected',ai);$('tabpre').setAttribute('aria-selected',!ai);$('paneai').hidden=!ai;$('panepre').hidden=ai;
+  if(ai){if(lastAI)applyDesign(lastAI)}
+  else{$('style').value=preset.style;$('theme').value=preset.theme;rebuild(true)}}
+$('tabai').onclick=()=>setMode(true);$('tabpre').onclick=()=>setMode(false);

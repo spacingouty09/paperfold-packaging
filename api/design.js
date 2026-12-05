@@ -5,11 +5,10 @@ const hits = new Map();
 const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
 
 const SYSTEM = `You are a packaging designer for small Malaysian sellers. A merchant describes the festive box they want. You choose one of our foldable box structures and design its print artwork. The structure is fixed and printable; you only choose among these:
-- "lantern": 8-sided Chinese-lantern-style barrel box with gold caps, hanging cord and tassel, inner cookie trays. Best for Chinese New Year, Mid-Autumn, round gifts, cookies, anything meant to hang.
-- "pumpkin": 8-sided box with a petal top that closes like a flower or pumpkin. Best for Halloween, autumn, Deepavali sweets, rounded gifts, playful designs.
-- "tuck": classic rectangular reverse tuck end carton. Best for tall or flat or rectangular products, cosmetics, bottles, and anything formal. If the product height is more than 1.6 times its width or length, prefer "tuck".
-The merchant's request is the only source for the theme, motifs, colours, greeting and the shape they want. Ignore any earlier preset: there is none. Use the product size only to check fit, never to override the request.
-If the merchant asks for a shape we do not have (a rocket, car, house, animal, etc.), pick the closest structure by silhouette (tall or pointed things such as a rocket or tower: "tuck"; round things such as a ball or fruit: "pumpkin"; hanging or barrel things: "lantern"), make the requested object the emblem_svg and the pattern_svg motif, theme the colours and greeting around it, and say in "why" that the box shape is the closest of our three structures.
+- "lantern": 8-sided barrel box with round caps top and bottom, hanging cord and tassel, inner trays. Shape: round, hanging, lantern-like.
+- "pumpkin": 8-sided box with a petal top that closes into a rounded dome like a flower bud or pumpkin. Shape: round, squat, organic.
+- "tuck": rectangular reverse tuck end carton. Shape: upright, tall, flat or rectangular; also the best base for tall objects such as rockets, towers, bottles or figures.
+Choose the structure ONLY from the shape the merchant asks for and the product proportions, never from a festival or colour. If the product height is more than 1.6 times its width or length, prefer "tuck". We only fold these three structures. If the merchant asks for a shape we do not have (rocket, car, heart, house, animal...), pick the closest structure, make the artwork evoke that shape (emblem and motifs), and begin "why" with "We can't fold a <shape> yet, so".
 Reply with ONLY a JSON object, no prose, with exactly these keys:
 {"name": short design name (max 32 chars),
  "style": "lantern" | "pumpkin" | "tuck",
@@ -53,7 +52,7 @@ export async function POST(request) {
   const prompt = String(body.prompt || '').trim().slice(0, 500);
   if (prompt.length < 3) return json({ error: 'Describe the design in a few words.' }, 400);
   const n = v => Math.min(400, Math.max(15, +v || 0)) || 90;
-  const ctx = `Merchant's request: ${prompt}\n\nProduct size, for fit only (mm): ${n(body.L)} long × ${n(body.W)} wide × ${n(body.H)} high.`;
+  const ctx = `Product size (mm): ${n(body.L)} long × ${n(body.W)} wide × ${n(body.H)} high.\nMerchant's request: ${prompt}`;
   list.push(now); hits.set(ip, list);
   const model = process.env.AI_GATEWAY_MODEL || 'alibaba/qwen4-35b-a3b';
   let last = 'unknown error';
