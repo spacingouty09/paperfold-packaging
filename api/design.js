@@ -1,5 +1,5 @@
 // Prompt -> festive box design spec, via Vercel AI Gateway (OpenAI-compatible Chat Completions).
-// Auth: Vercel OIDC token (automatic on Vercel) or AI_GATEWAY_API_KEY. Model: AI_GATEWAY_MODEL (default anthropic/claude-sonnet-5.5).
+// Auth: Vercel OIDC token (automatic on Vercel) or AI_GATEWAY_API_KEY. Model: AI_GATEWAY_MODEL (default alibaba/qwen4-35b-a3b, on the AI Gateway free tier; anthropic/claude-sonnet-5.5 needs paid credit).
 const GATEWAY = 'https://ai-gateway.vercel.sh/v1/chat/completions';
 const hits = new Map();
 const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
@@ -53,14 +53,14 @@ export async function POST(request) {
   const n = v => Math.min(400, Math.max(15, +v || 0)) || 90;
   const ctx = `Product size (mm): ${n(body.L)} long × ${n(body.W)} wide × ${n(body.H)} high. Brand: ${String(body.brand || '').slice(0, 40)}. Product: ${String(body.product || '').slice(0, 40)}.\nMerchant's request: ${prompt}`;
   list.push(now); hits.set(ip, list);
-  const model = process.env.AI_GATEWAY_MODEL || 'anthropic/claude-sonnet-5.5';
+  const model = process.env.AI_GATEWAY_MODEL || 'alibaba/qwen4-35b-a3b';
   let last = 'unknown error';
   for (let attempt = 0; attempt < 2; attempt++) {
     try {
       const r = await fetch(GATEWAY, {
         method: 'POST',
         headers: { Authorization: `Bearer ${token}`, 'content-type': 'application/json' },
-        body: JSON.stringify({ model, max_tokens: 6000, temperature: 0.8, messages: [{ role: 'system', content: SYSTEM }, { role: 'user', content: ctx }] })
+        body: JSON.stringify({ model, max_tokens: 12000, temperature: 0.8, messages: [{ role: 'system', content: SYSTEM }, { role: 'user', content: ctx }] })
       });
       const j = await r.json().catch(() => ({}));
       if (!r.ok) { last = j?.error?.message || `gateway ${r.status}`; if (r.status === 401 || r.status === 403 || r.status === 402) break; continue; }

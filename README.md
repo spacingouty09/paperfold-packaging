@@ -16,7 +16,7 @@ Small Malaysian sellers (kuih, cookies, gifts) need festive packaging for Chines
 
 | Stage | What | Tool |
 |---|---|---|
-| Design from a prompt | The seller describes the box ("Mid-Autumn mooncake gift, midnight blue, jade rabbits"). The model picks the box structure that suits the product size, a print-safe palette, a greeting and original vector motifs (pattern and emblem as SVG). The folding engine then lays that artwork onto the true-size dieline, so the AI never draws cut lines | Claude Sonnet 5.5 via Vercel AI Gateway (`api/design.js`) |
+| Design from a prompt | The seller describes the box ("Mid-Autumn mooncake gift, midnight blue, jade rabbits"). The model picks the box structure that suits the product size, a print-safe palette, a greeting and original vector motifs (pattern and emblem as SVG). The folding engine then lays that artwork onto the true-size dieline, so the AI never draws cut lines | Qwen 4 35B (free tier) via Vercel AI Gateway; Claude Sonnet 5.5 with paid credit (`api/design.js`) |
 | Product modelling | The seller's product photo becomes a textured 3D model (GLB), scaled to the typed size and placed inside the folded box | Hi3D image-to-3D API (`api/hi3d.js`) |
 | Showcase / proof | Our lantern box design, rendered once, turned into a 3D model by Hi3D v3.0 Quality: [model page](https://www.hi3d.ai/3d-model/9d8c86c0cf1d44b782b95429c746fde0) | Hi3D (via the Hi3D MCP in Claude Code) |
 | Building | Geometry engine, fold animation and site written with Claude Code | Claude |
@@ -45,7 +45,7 @@ All parts of a style come from one sheet. Board thickness (350 gsm card, E-flute
 | `HI3D_FACE` | Target face count, default 150000. |
 | `HI3D_MAX_PER_IP` | Runs per visitor per hour (per server instance), default 3. |
 | `DEMO_CODE` | Optional: require this code in the `x-demo-code` header. |
-| `AI_GATEWAY_MODEL` | Model for prompt-to-design, default `anthropic/claude-sonnet-5.5` (about 3 US cents per design). `anthropic/claude-haiku-5.5` costs about 0.2 cents. |
+| `AI_GATEWAY_MODEL` | Model for prompt-to-design, default `alibaba/qwen4-35b-a3b` (covered by the AI Gateway free tier). `anthropic/claude-sonnet-5.5` gives richer motifs, about 3 US cents per design, and needs paid AI Gateway credit. |
 | `AI_GATEWAY_API_KEY` | Only needed outside Vercel; on Vercel the OIDC token is used. |
 | `DESIGN_MAX_PER_IP` | Designs per visitor per hour (per server instance), default 20. |
 
