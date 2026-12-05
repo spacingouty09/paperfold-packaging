@@ -71,3 +71,8 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .dcard2 b{font-size:14px}
 .dcard2 small{display:block;color:var(--mute);margin-top:3px;font-size:12px}
 .dcard2 img{background:var(--bg)}
+.modes{display:flex;gap:0;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.modes button{flex:1;border:0;border-radius:0;min-height:40px;font-weight:700;color:var(--mute);background:transparent}
+.modes button[aria-selected=true]{background:var(--ink);color:var(--bg)}
+.modes button[aria-selected=true] .tag{background:var(--bg);color:var(--ink)}
+.pre{display:grid;gap:12px}
