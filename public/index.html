@@ -870,7 +870,7 @@ async function applyDesign(d){
 async function makeDesign(){
   const prompt=$('dprompt').value.trim(),btn=$('dgo');
   if(prompt.length<3){say('dmsg','Describe your box in a few words first, or tap an example.');$('dprompt').focus();return}
-  const num=id=>Math.min(400,Math.max(15,+$(id).value||15)),body={prompt,L:num('L'),W:num('W'),H:num('H'),brand:$('brand').value,product:$('prod').value};
+  const num=id=>Math.min(400,Math.max(15,+$(id).value||15)),body={prompt,L:num('L'),W:num('W'),H:num('H')};
   const key=JSON.stringify(body);if(designCache.has(key))return applyDesign(designCache.get(key));
   btn.disabled=true;btn.textContent='Designing…';const t0=Date.now();
   const tick=setInterval(()=>say('dmsg',`The AI is choosing a structure, colours and motifs for your box… ${Math.round((Date.now()-t0)/1000)} s`),1000);
