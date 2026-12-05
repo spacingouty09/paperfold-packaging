@@ -99,7 +99,7 @@ async function applyDesign(d){lastAI=d;
   const [pi,ei]=await Promise.all([svgImg(d.pattern_svg,256),svgImg(d.emblem_svg,512)]),p=d.palette;
   THEMES.ai={bg:p.bg,bg2:p.bg2,gold:p.accent,ink:p.ink,greet:d.greeting||d.name,motif:'custom',glyph:d.glyph||'',patternImg:pi,emblemImg:ei};
   const o=$('aiopt');o.hidden=false;o.textContent='AI: '+d.name;$('theme').value='ai';$('style').value=d.style;
-  if(d.style==='lantern')$('pcut').checked=!!d.paper_cut;
+  $('pcut').checked=!!d.paper_cut;
   rebuild(true);
   const m=$('dmsg');m.textContent='';const card=document.createElement('div');card.className='dcard2';
   if(ei){const im=document.createElement('img');im.alt='';im.src=ei.toDataURL('image/png');card.appendChild(im)}

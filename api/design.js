@@ -18,7 +18,7 @@ Reply with ONLY a JSON object, no prose, with exactly these keys:
  "glyph": 0-2 characters for a fallback emblem (e.g. "福", "☾", "✺") or "",
  "pattern_svg": a small repeating motif,
  "emblem_svg": the front emblem,
- "paper_cut": true if decorative cut-out windows suit the design (lantern only), else false,
+ "paper_cut": true if decorative cut-out windows suit the design (any structure; they go on the plain side walls), else false,
  "why": one sentence explaining the choices}
 Colours are "#rrggbb". Keep strong contrast between bg and accent and between bg and ink, so print reads well.
 SVG rules for pattern_svg and emblem_svg: a single <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"> element, using only g, path, circle, ellipse, rect, polygon, polyline, line. No text, no images, no gradients, no filters, no scripts, no external references. Shapes stay inside the viewBox with a 6-unit margin. pattern_svg is one simple, recognisable motif (a flower, star, ketupat, crescent, leaf, kolam dot pattern, bat, snowflake, etc.) filled only with the accent colour, under 1500 characters. emblem_svg is a bolder centred illustration (under 3500 characters) using at most 3 palette colours, transparent background, readable when printed about 4 cm wide.
