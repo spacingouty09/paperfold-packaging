@@ -236,7 +236,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
         </select>
       </div>
       <label class="chk"><input type="checkbox" id="sup" checked> Inner parts: trays, liner or supports</label>
-      <label class="chk"><input type="checkbox" id="pcut" checked> Paper-cut windows (剪纸), lantern only</label>
+      <label class="chk"><input type="checkbox" id="pcut" checked> Paper-cut windows (剪纸)</label>
     </fieldset>
     <fieldset class="grp"><legend><span class="sn">3</span> Your brand</legend>
       <div>
@@ -329,7 +329,7 @@ const THEMES={
 };
 
 /* ---------- geometry: reverse tuck end carton, sheet coords in mm, y down ---------- */
-function geom(L,W,H,sup){
+function geom(L,W,H,sup,pcut=false){
   const g=Math.min(15,Math.max(8,W*.4)), t=Math.min(25,Math.max(10,W*.4),H*.5), d=Math.min(L*.45,W+t-2);
   const T=t+W, B=T+H, SW=g+2*L+2*W, SH=T+H+W+t;
   const x1=g,x2=g+L,x3=g+L+W,x4=g+2*L+W,x5=SW;
@@ -356,6 +356,7 @@ function geom(L,W,H,sup){
    [[x1,B],[x2,B]],[[x1,B+W],[x2,B+W]],[[x2,B],[x3,B]],[[x4,B],[x5,B]]];
   const G={clear:H*.15+W+t,kind:'tuck',L,W,H,g,t,d,T,B,SW,SH,P,creases,x:[x1,x2,x3,x4,x5],fc:[L/2,-H/2,-W/2],dim:[L,W,H],
    steps:['Fold walls, glue side seam','Close the bottom','Drop in cradle and cross dividers','Close top flaps and lid','Tuck in'],size:`${+L.toFixed(1)}×${+W.toFixed(1)}×${+H.toFixed(1)}`,sizeL:'inside size, mm'};
+  if(pcut)for(const id of ['side1','side2']){const p=P.find(q=>q.id===id),xa=p.poly[0][0],xb=p.poly[1][0],c=paperCut((xa+xb)/2,(T+B)/2,xb-xa,H);if(c.length)p.cutouts=c}
   const lh=Math.min(H*.2,15),hl=(L-3)/2,hw=(W-3)/2;
   return finish(G,sup,{plat:[[-hl,-hw],[hl,-hw],[hl,hw],[-hl,hw]],legH:lh,floor:[L/2,-H,-W/2],cards:[L-3,W-3],cardH:H-lh-2});
 }
@@ -364,7 +365,7 @@ function cutEdges(G){const out=[];for(const p of G.P){const n=p.poly.length;for(
 const area=poly=>Math.abs(poly.reduce((s,p,i)=>{const q=poly[(i+1)%poly.length];return s+p[0]*q[1]-q[0]*p[1]},0)/2);
 
 /* ---------- geometry: N-sided pumpkin with petal top and hinged base ---------- */
-function geomPumpkin(L,W,H,sup,N=8,tb=0){
+function geomPumpkin(L,W,H,sup,N=8,tb=0,pcut=false){
   const PH=H,lh=Math.min(PH*.25,20);H+=2*tb;if(sup)H+=lh+tb;
   const a0=Math.hypot(L,W)/2;
   const a=a0+tb/2+(sup?tb+.5:0), s=2*a*Math.tan(Math.PI/N), l=a*1.15, th=Math.asin(a/l), g=Math.min(12,s*.3);
@@ -374,6 +375,7 @@ function geomPumpkin(L,W,H,sup,N=8,tb=0){
     P.push({id:'p'+i,poly:[[x,T],[x+s,T],[x+s,B],[x,B]],pivot:[x,T],parent:i?'p'+(i-1):null,ax:'y',dir:1,ang:2*Math.PI/N,st:0});
     P.push({id:'pt'+i,poly:petal(x),pivot:[x,T],parent:'p'+i,ax:'x',dir:-1,ang:th,st:3+(i%2)});
     creases.push([[x,T],[x,B]],[[x,T],[x+s,T]]);}
+  if(pcut)for(const i of [1,3,5,7]){if(i>=N)continue;const p=P.find(q=>q.id==='p'+i),c=paperCut(x0+i*s+s/2,T+H/2,s,H);if(c.length)p.cutouts=c}
   P.push({id:'glue',poly:[[x0,T],[x0,B],[0,B-g*.6],[0,T+g*.6]],pivot:[x0,T],parent:'p0',ax:'y',dir:-1,ang:2*Math.PI/N,st:0,off:[.5,0,-.5]});
   const bi=Math.min(N-1,Math.max(0,Math.ceil((a-s/2-x0)/s))),xb=x0+bi*s,R=s/(2*Math.sin(Math.PI/N)),cx=xb+s/2,cy=B+a,oct=[];for(let k=0;k<N;k++){const an=-Math.PI/2-Math.PI/N+k*2*Math.PI/N;oct.push([cx+R*Math.cos(an),cy+R*Math.sin(an)])}
   P.push({id:'base',poly:oct,pivot:[xb,B],parent:'p'+bi,ax:'x',dir:1,st:1,off:[0,.8,0]});
@@ -523,6 +525,7 @@ function paintPumpkin(G,th,brand,prod){
   const side=(i,str,col,sz)=>{const x=x0+i*s+s/2;c.save();c.translate(x,T+H/2);c.rotate(-Math.PI/2);text(c,str,0,0,H*.85,sz,col,800);c.restore()};
   const fg=th.face||th.gold;
   side(2,th.greet,fg,s*.2);side(6,th.greet,fg,s*.2);
+  for(const p of G.P)(p.cutouts||[]).forEach(cu=>{c.beginPath();cu.forEach((q,i)=>i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]));c.closePath();c.strokeStyle=fg;c.lineWidth=1.8;c.stroke()});
   const x4=x0+4*s+s/2;c.save();c.translate(x4,T+H/2);c.rotate(-Math.PI/2);text(c,brand,0,-s*.12,H*.85,s*.18,fg,800);text(c,prod,0,s*.16,H*.85,s*.1,fg,400);c.restore();
   paintInserts(c,G);return cv;
 }
@@ -557,7 +560,8 @@ function paint(G,th,brand,prod){
   const bw=Math.min(fw*.38,40),bh=Math.min(fh*.22,18),by=B-fh*.1-bh;c.fillStyle='#fff';c.fillRect(bx-bw/2-2,by-2,bw+4,bh+4);c.fillStyle='#111';
   for(let i=0,x=bx-bw/2;x<bx+bw/2;i++){const w=(rnd()<.5?.35:.8)*bw/40;if(i%2)c.fillRect(x,by,w,bh);x+=w}
   // sides: vertical greeting
-  [[x2,x3],[x4,x5]].forEach(([a,b])=>{c.save();c.translate((a+b)/2,(T+B)/2);c.rotate(-Math.PI/2);text(c,th.greet,0,0,G.H*.8,(b-a)*.16,th.gold,800);c.restore()});
+  for(const p of G.P)(p.cutouts||[]).forEach(cu=>{c.beginPath();cu.forEach((q,i)=>i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]));c.closePath();c.strokeStyle=th.gold;c.lineWidth=1.8;c.stroke()});
+  [[x2,x3],[x4,x5]].filter(([a])=>!G.P.some(p=>p.cutouts&&p.poly[0][0]===a)).forEach(([a,b])=>{c.save();c.translate((a+b)/2,(T+B)/2);c.rotate(-Math.PI/2);text(c,th.greet,0,0,G.H*.8,(b-a)*.16,th.gold,800);c.restore()});
   // top lid: emblem + brand, rotated so it reads from the front
   c.save();c.translate((x3+x4)/2,T-G.W/2);c.rotate(Math.PI);if(G.L>G.W*1.3){const er=Math.min(G.W,G.L)*.24;emblem(c,th,-G.L*.5+er*1.4,0,er);text(c,brand,er*1.2,0,G.L-er*4.2,G.W*.14,th.ink,800)}else{const er=Math.min(G.W,G.L)*.2;emblem(c,th,0,-G.W*.12,er);text(c,brand,0,G.W*.22,G.L*.8,G.W*.11,th.ink,800)};c.restore();
   c.restore();
@@ -735,7 +739,7 @@ let svgExport='';
 function rebuild(resetCam){
   const c=+$('clr').value||0,num=id=>Math.min(400,Math.max(15,+$(id).value||15));
   const L=num('L')+2*c,W=num('W')+2*c,H=num('H')+2*c;
-  const sty=$('style').value,pk=sty==='pumpkin',ln=sty==='lantern';const sup=$('sup').checked,tb=+$('mat').value;G=pk?geomPumpkin(L,W,H,sup,8,tb):ln?geomLantern(L,W,H,sup,8,tb,$('pcut').checked):geom(L+tb,W+tb,H+tb,sup);G.tb=tb;const th=THEMES[$('theme').value];
+  const sty=$('style').value,pk=sty==='pumpkin',ln=sty==='lantern';const sup=$('sup').checked,tb=+$('mat').value;G=pk?geomPumpkin(L,W,H,sup,8,tb,$('pcut').checked):ln?geomLantern(L,W,H,sup,8,tb,$('pcut').checked):geom(L+tb,W+tb,H+tb,sup,$('pcut').checked);G.tb=tb;const th=THEMES[$('theme').value];
   $('steps').innerHTML=G.steps.map((t,i)=>`<li>${i+1}. ${t}</li>`).join('');
   const cv=(pk?paintPumpkin:ln?paintLantern:paint)(G,th,$('brand').value||' ',$('prod').value||' '),png=cv.toDataURL('image/png');
   $('svgbox').innerHTML=svgOf(G,png,false);svgExport=svgOf(G,png,true);
@@ -869,7 +873,7 @@ async function applyDesign(d){lastAI=d;
   const [pi,ei]=await Promise.all([svgImg(d.pattern_svg,256),svgImg(d.emblem_svg,512)]),p=d.palette;
   THEMES.ai={bg:p.bg,bg2:p.bg2,gold:p.accent,ink:p.ink,greet:d.greeting||d.name,motif:'custom',glyph:d.glyph||'',patternImg:pi,emblemImg:ei};
   const o=$('aiopt');o.hidden=false;o.textContent='AI: '+d.name;$('theme').value='ai';$('style').value=d.style;
-  if(d.style==='lantern')$('pcut').checked=!!d.paper_cut;
+  $('pcut').checked=!!d.paper_cut;
   rebuild(true);
   const m=$('dmsg');m.textContent='';const card=document.createElement('div');card.className='dcard2';
   if(ei){const im=document.createElement('img');im.alt='';im.src=ei.toDataURL('image/png');card.appendChild(im)}
