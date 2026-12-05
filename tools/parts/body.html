@@ -36,14 +36,19 @@
       </div>
     </fieldset>
     <fieldset class="grp"><legend><span class="sn">2</span> Your design</legend>
-      <div class="ai">
-        <label for="dprompt">Describe it <span class="tag">AI</span></label>
+      <div class="modes" role="tablist" aria-label="How to design">
+        <button type="button" role="tab" id="tabai" aria-selected="true" aria-controls="paneai">Describe it <span class="tag">AI</span></button>
+        <button type="button" role="tab" id="tabpre" aria-selected="false" aria-controls="panepre">Use a preset</button>
+      </div>
+      <div class="ai" id="paneai" role="tabpanel" aria-labelledby="tabai">
+        <label for="dprompt">What should your box look like?</label>
         <textarea id="dprompt" rows="3" maxlength="500" placeholder="e.g. Hari Raya kuih box, emerald green with gold songket lines and ketupat"></textarea>
         <div class="chips" id="dchips"></div>
         <div class="presets"><button type="button" id="dgo" class="go">Generate design</button></div>
+        <p class="hint">Only your words and the product size are sent. The AI picks the box structure, colours and motifs on its own.</p>
         <div class="note" id="dmsg" role="status"></div>
       </div>
-      <p class="hint or">Or start from a preset:</p>
+      <div class="pre" id="panepre" role="tabpanel" aria-labelledby="tabpre" hidden>
       <div>
         <label for="style">Box style</label>
         <select id="style">
@@ -63,6 +68,8 @@
           <option value="ai" id="aiopt" hidden>Your AI design</option>
         </select>
       </div>
+      </div>
+      <p class="hint or">Construction</p>
       <div>
         <label for="mat">Board</label>
         <select id="mat">
