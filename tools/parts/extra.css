@@ -57,3 +57,17 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .facts li{display:grid;grid-template-columns:4.8em minmax(0,1fr);gap:8px}
 [hidden]{display:none!important}
 @media(max-width:820px){.steps li:not(.on){display:none}.steps{right:12px;font-size:13px}}
+.ai textarea{font:15px/1.4 Archivo,system-ui,sans-serif;width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);resize:vertical;min-height:72px}
+.ai textarea:focus{outline:2px solid var(--crease);outline-offset:1px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.chips button{min-height:30px;padding:4px 9px;font-size:12.5px;font-weight:600;border-radius:999px;color:var(--mute)}
+.chips button:hover{color:var(--ink)}
+.ai{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px}
+.hint.or{margin:4px 0 -4px;font-weight:600}
+.dcard2{display:flex;gap:10px;align-items:center;margin-top:8px}
+.dcard2 img{width:44px;height:44px;flex:none;border-radius:6px;border:1px solid var(--line)}
+.sw{display:inline-block;width:14px;height:14px;border-radius:3px;border:1px solid var(--line);vertical-align:-2px;margin-right:2px}
+.dcard2>div{font-size:13px;line-height:1.4}
+.dcard2 b{font-size:14px}
+.dcard2 small{display:block;color:var(--mute);margin-top:3px;font-size:12px}
+.dcard2 img{background:var(--bg)}

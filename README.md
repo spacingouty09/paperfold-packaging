@@ -1,6 +1,6 @@
 # Lipat: festive packaging that folds from one sheet
 
-Lipat lets a small seller type their product's size, pick a festival and a box style, and get:
+Lipat lets a small seller type their product's size, **describe the box they want in their own words** (any festival, any style), and get:
 
 - a **true-size dieline** (cut, crease, glue and artwork layers) as **PDF, SVG and DXF**, ready for a print shop or cutting table;
 - a **3D preview** that folds the sheet up step by step, with a "see inside" view of the inner trays, liners and supports;
@@ -16,6 +16,7 @@ Small Malaysian sellers (kuih, cookies, gifts) need festive packaging for Chines
 
 | Stage | What | Tool |
 |---|---|---|
+| Design from a prompt | The seller describes the box ("Mid-Autumn mooncake gift, midnight blue, jade rabbits"). The model picks the box structure that suits the product size, a print-safe palette, a greeting and original vector motifs (pattern and emblem as SVG). The folding engine then lays that artwork onto the true-size dieline, so the AI never draws cut lines | Claude Sonnet 5.5 via Vercel AI Gateway (`api/design.js`) |
 | Product modelling | The seller's product photo becomes a textured 3D model (GLB), scaled to the typed size and placed inside the folded box | Hi3D image-to-3D API (`api/hi3d.js`) |
 | Showcase / proof | Our lantern box design, rendered once, turned into a 3D model by Hi3D v3.0 Quality: [model page](https://www.hi3d.ai/3d-model/9d8c86c0cf1d44b782b95429c746fde0) | Hi3D (via the Hi3D MCP in Claude Code) |
 | Building | Geometry engine, fold animation and site written with Claude Code | Claude |
@@ -31,6 +32,7 @@ All parts of a style come from one sheet. Board thickness (350 gsm card, E-flute
 ## How it works
 
 - `public/index.html`: the whole app. Geometry is computed in millimetres; every crease is a hinge, so the same data draws the flat SVG and drives the three.js fold.
+- `api/design.js`: a Vercel function that sends the seller's prompt and product size to the model through Vercel AI Gateway (authenticated with the deployment's OIDC token, so no API key is stored). It returns a design spec as JSON. The SVG motifs are checked against an allow-list of shape elements (no scripts, links, text or images) before they reach the browser, and colours must be `#rrggbb`. The browser rasterises them and paints them onto the lantern, pumpkin or tuck box artwork. The five festival presets stay available.
 - `api/hi3d.js`: a Vercel function that holds the Hi3D API keys server-side. `POST /api/hi3d` (image body) submits an image-to-3D task; `GET /api/hi3d?id=` polls it; `GET /api/hi3d?id=&file=glb` streams the finished model.
 - `tools/`: the prototype source and the build script that produces `public/index.html`.
 
@@ -43,6 +45,9 @@ All parts of a style come from one sheet. Board thickness (350 gsm card, E-flute
 | `HI3D_FACE` | Target face count, default 150000. |
 | `HI3D_MAX_PER_IP` | Runs per visitor per hour (per server instance), default 3. |
 | `DEMO_CODE` | Optional: require this code in the `x-demo-code` header. |
+| `AI_GATEWAY_MODEL` | Model for prompt-to-design, default `anthropic/claude-sonnet-5.5` (about 3 US cents per design). `anthropic/claude-haiku-5.5` costs about 0.2 cents. |
+| `AI_GATEWAY_API_KEY` | Only needed outside Vercel; on Vercel the OIDC token is used. |
+| `DESIGN_MAX_PER_IP` | Designs per visitor per hour (per server instance), default 20. |
 
 ## Testing so far
 
@@ -53,7 +58,7 @@ All parts of a style come from one sheet. Board thickness (350 gsm card, E-flute
 ## Limitations and next steps
 
 - Dielines are prototypes: test-cut a sample before a print run. Petal locks and rounded die corners are not drawn yet.
-- Artwork is procedural; next step is generated panel art from brand and festival.
+- AI artwork is limited to a palette, a repeating motif, an emblem and a greeting placed by fixed layout rules; next step is per-panel layouts and the seller's own logo.
 - More box styles (pillow, gable, ketupat, pelita).
 
 ## Credits and licences

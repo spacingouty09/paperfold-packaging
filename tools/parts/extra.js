@@ -78,3 +78,51 @@ $('sample3d').onclick=()=>{say('h3msg','Loading the sample Hi3D model…');loadG
     (function loop(){requestAnimationFrame(loop);if(!vis)return;ctl.update();r.render(sc,cam)})()};
   new IntersectionObserver((es,o)=>{if(es[0].isIntersecting){o.disconnect();start()}},{rootMargin:'300px'}).observe(host);
 })();
+
+/* ---- AI design from the merchant's own words ---- */
+const EXAMPLES=[
+  ['Raya kuih','Hari Raya kuih raya box, emerald green with gold songket lines and ketupat'],
+  ['Mid-Autumn','Mid-Autumn mooncake gift, midnight blue sky, full moon and jade rabbits'],
+  ['Deepavali','Deepavali murukku box, magenta and marigold with a kolam dot pattern'],
+  ['Gawai','Hari Gawai rice cookie box, earthy red and paddy gold, hornbill'],
+  ['Minimal','Minimal matcha cookie box, sage green and cream, small leaf motif']];
+EXAMPLES.forEach(([t,p])=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.title=p;b.onclick=()=>{$('dprompt').value=p;makeDesign()};$('dchips').appendChild(b)});
+const designCache=new Map();
+function svgImg(s,px){return new Promise(ok=>{if(!s)return ok(null);
+  try{const d=new DOMParser().parseFromString(s,'image/svg+xml'),el=d.documentElement;if(el.nodeName!=='svg'||d.querySelector('parsererror'))return ok(null);
+    if(!el.getAttribute('viewBox'))el.setAttribute('viewBox','0 0 100 100');el.setAttribute('width',px);el.setAttribute('height',px);
+    const im=new Image();im.onerror=()=>ok(null);
+    im.onload=()=>{try{const c=document.createElement('canvas');c.width=c.height=px;const x=c.getContext('2d');x.drawImage(im,0,0,px,px);x.getImageData(0,0,1,1);ok(c)}catch(e){ok(null)}};
+    im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(el))}catch(e){ok(null)}})}
+async function applyDesign(d){
+  const [pi,ei]=await Promise.all([svgImg(d.pattern_svg,256),svgImg(d.emblem_svg,512)]),p=d.palette;
+  THEMES.ai={bg:p.bg,bg2:p.bg2,gold:p.accent,ink:p.ink,greet:d.greeting||d.name,motif:'custom',glyph:d.glyph||'',patternImg:pi,emblemImg:ei};
+  const o=$('aiopt');o.hidden=false;o.textContent='AI: '+d.name;$('theme').value='ai';$('style').value=d.style;
+  if(d.style==='lantern')$('pcut').checked=!!d.paper_cut;
+  rebuild(true);
+  const m=$('dmsg');m.textContent='';const card=document.createElement('div');card.className='dcard2';
+  if(ei){const im=document.createElement('img');im.alt='';im.src=ei.toDataURL('image/png');card.appendChild(im)}
+  const tx=document.createElement('div'),h=document.createElement('b');h.textContent=d.name+' ';tx.appendChild(h);
+  [p.bg,p.bg2,p.accent,p.ink].forEach(col=>{const s=document.createElement('span');s.className='sw';s.style.background=col;s.title=col;tx.appendChild(s)});
+  const w=document.createElement('div');w.textContent=d.why||'';tx.appendChild(w);
+  const st={lantern:'Chinese lantern',pumpkin:'8-sided petal box',tuck:'reverse tuck end box'}[d.style];
+  const f=document.createElement('small');f.textContent=`Structure: ${st}. Change anything below; the dieline stays print-ready.`;tx.appendChild(f);
+  card.appendChild(tx);m.appendChild(card);
+}
+async function makeDesign(){
+  const prompt=$('dprompt').value.trim(),btn=$('dgo');
+  if(prompt.length<3){say('dmsg','Describe your box in a few words first, or tap an example.');$('dprompt').focus();return}
+  const num=id=>Math.min(400,Math.max(15,+$(id).value||15)),body={prompt,L:num('L'),W:num('W'),H:num('H'),brand:$('brand').value,product:$('prod').value};
+  const key=JSON.stringify(body);if(designCache.has(key))return applyDesign(designCache.get(key));
+  btn.disabled=true;btn.textContent='Designing…';const t0=Date.now();
+  const tick=setInterval(()=>say('dmsg',`The AI is choosing a structure, colours and motifs for your box… ${Math.round((Date.now()-t0)/1000)} s`),1000);
+  say('dmsg','The AI is choosing a structure, colours and motifs for your box…');
+  try{const r=await fetch('/api/design',{method:'POST',headers:{'content-type':'application/json'},body:key});const j=await r.json().catch(()=>({}));
+    clearInterval(tick);
+    if(r.status===501||r.status===404||r.status===405)throw new Error('AI design is not switched on for this site yet. Pick a preset below.');
+    if(!r.ok)throw new Error(j.error||'Could not make a design. Please try again.');
+    designCache.set(key,j);await applyDesign(j)}
+  catch(e){clearInterval(tick);console.error(e);say('dmsg',e.message||'Could not make a design. Please try again.')}
+  btn.disabled=false;btn.textContent='Generate design'}
+$('dgo').onclick=makeDesign;
+$('dprompt').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)){e.preventDefault();makeDesign()}});

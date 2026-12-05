@@ -4,9 +4,9 @@
 </div></header>
 
 <section class="band hero" id="top"><div class="wrap">
-  <p class="eyebrow">For small sellers · Chinese New Year · Hari Raya · Deepavali · Christmas · Halloween</p>
+  <p class="eyebrow">For small sellers · Any festival, in your own words</p>
   <h1>Festive packaging that folds from one sheet.</h1>
-  <p class="lede">Type your product's size, pick a festival and a box style. You get a true-size dieline any print shop can cut, a 3D preview of it folding up, and your own product inside it, modelled by Hi3D from one photo.</p>
+  <p class="lede">Type your product's size and describe the box you want. AI picks the structure, colours and motifs. You get a true-size dieline any print shop can cut, a 3D preview of it folding up, and your own product inside it, modelled by Hi3D from one photo.</p>
   <div class="ctas"><a class="cta" href="#make">Design my box</a><a class="cta ghost" href="#hi3d">See the Hi3D step</a></div>
 </div></section>
 
@@ -35,7 +35,15 @@
         <div class="note" id="h3msg" role="status"></div>
       </div>
     </fieldset>
-    <fieldset class="grp"><legend><span class="sn">2</span> Box and festival</legend>
+    <fieldset class="grp"><legend><span class="sn">2</span> Your design</legend>
+      <div class="ai">
+        <label for="dprompt">Describe it <span class="tag">AI</span></label>
+        <textarea id="dprompt" rows="3" maxlength="500" placeholder="e.g. Hari Raya kuih box, emerald green with gold songket lines and ketupat"></textarea>
+        <div class="chips" id="dchips"></div>
+        <div class="presets"><button type="button" id="dgo" class="go">Generate design</button></div>
+        <div class="note" id="dmsg" role="status"></div>
+      </div>
+      <p class="hint or">Or start from a preset:</p>
       <div>
         <label for="style">Box style</label>
         <select id="style">
@@ -52,6 +60,7 @@
           <option value="raya">Hari Raya Aidilfitri</option>
           <option value="deepavali">Deepavali</option>
           <option value="xmas">Christmas</option>
+          <option value="ai" id="aiopt" hidden>Your AI design</option>
         </select>
       </div>
       <div>
@@ -128,8 +137,8 @@
 <section class="band how" id="how"><div class="wrap">
   <h2>How it works</h2>
   <div class="cols">
-    <div><b class="k">Geometry</b><p>Every panel, flap, tray and lid is computed from the product size and board thickness. Each crease is a hinge, so the same data drives the flat dieline and the 3D fold.</p></div>
-    <div><b class="k">Structure</b><p>Inner trays and liners hold the product and leave the centre free. Glue areas, tuck and lock tabs and cord holes are marked and explained on the sheet.</p></div>
+    <div><b class="k">AI design</b><p>Describe the box in your own words. An AI model (Claude, through Vercel AI Gateway) picks the structure that suits your product, a print-safe palette, a greeting and original vector motifs. It never draws the dieline itself.</p></div>
+    <div><b class="k">Structure</b><p>Every panel, flap, tray and lid is computed from the product size and board thickness, and each crease is a hinge for the 3D fold. Inner trays leave the centre free; glue, tuck, lock tabs and cord holes are explained on the sheet.</p></div>
     <div><b class="k">Hi3D</b><p>A product photo becomes a 3D model, scaled to the size you typed and shown inside the folded box, so you can check the fit before printing anything.</p></div>
     <div><b class="k">Print-ready</b><p>PDF and SVG at true size with separate cut and crease layers, and a DXF for cutting tables. Test-cut one sample before a print run.</p></div>
   </div>
