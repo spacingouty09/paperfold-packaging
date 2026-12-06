@@ -170,6 +170,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 }
 @media(min-width:1280px){.top{grid-template-columns:380px minmax(0,1fr)}}
 
+
 /* landing vs tool pages */
 .hero.land .h3view{width:100%;max-height:none;margin-top:24px}
 .h3grid.solo{grid-template-columns:minmax(0,1fr);max-width:980px}
@@ -179,12 +180,22 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .mkhead{padding-block:22px 6px}
 .mkhead .mkt{font-stretch:112%;font-weight:800;font-size:clamp(26px,3vw,38px);margin:0 0 6px;line-height:1.1}
 .mkhead .lede{margin:0;max-width:70ch}
+.case .ctl{display:none}
+.case .top{grid-template-columns:minmax(0,1fr)!important}
+.casehead{border-top:1px solid var(--line);padding-bottom:0}
+.casehead h2{font-stretch:112%;font-weight:800;font-size:clamp(24px,3vw,34px);margin:0 0 10px;line-height:1.1}
+.casehead .lede{max-width:80ch}
+.casehead a{color:var(--crease)}
+.estate{display:none}
+body.empty .estate{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;padding:24px;color:var(--mute)}
+body.empty .estate b{color:var(--ink);font-size:20px}
+body.empty .stage canvas,body.empty .stage .steps,body.empty .stage .hud,body.empty .stage .msg,body.empty .dlbar,body.empty .band.sheet{display:none!important}
 @media(min-width:821px){
+  .case .right{position:relative;top:auto;height:min(720px,80vh)}
   .hero.land .wrap{align-items:center}
   .hero.land h1{margin-bottom:18px}
   .hero.land .h3view{margin-top:0;aspect-ratio:1/1;max-height:min(620px,72vh)}
 }
-
 </style>
 </head>
 <body>
@@ -202,6 +213,129 @@ button:disabled{opacity:.45;cursor:not-allowed}
   <div class="ctas"><a class="cta" href="make.html">Make your own box</a><a class="cta ghost" href="#hi3d">See the Hi3D step</a></div>
 </div>
 <div class="h3view" id="h3view"><img src="img/lantern-hi3d-preview.webp" alt="Hi3D model of the lantern box" id="h3poster"><div class="h3cap">Our lantern box, modelled by Hi3D. Drag to turn</div></div>
+</div></section>
+
+<section class="band casehead" id="case"><div class="wrap">
+  <p class="eyebrow">Case study</p>
+  <h2>CNY lantern box: what you get</h2>
+  <p class="lede">An 8-sided Chinese New Year lantern for 12 cookies, 90 × 90 × 70 mm. Fold it below, turn it, look inside, then scroll for the true-size dieline, how it goes together and the files a print shop needs. <a href="make.html">Make your own box</a> to get the same for your product.</p>
+</div></section>
+
+<section class="band app case"><div class="wrap">
+<div class="top">
+  <form class="ctl" id="f">
+    <fieldset class="grp"><legend><span class="sn">1</span> Your product</legend>
+      <div>
+        <label>Size <span class="unit">L × W × H, mm</span></label>
+        <div class="dims">
+          <input id="L" type="number" min="15" max="400" value="90" aria-label="Length mm" inputmode="decimal">
+          <input id="W" type="number" min="15" max="400" value="90" aria-label="Width mm" inputmode="decimal">
+          <input id="H" type="number" min="15" max="400" value="70" aria-label="Height mm" inputmode="decimal">
+        </div>
+      </div>
+      <div class="presets" id="presets" aria-label="Size presets"></div>
+      <div>
+        <label for="clr">Fit allowance <span class="unit">mm added to each side</span></label>
+        <input id="clr" type="number" min="0" max="10" step="0.5" value="1.5">
+      </div>
+      <div class="p3d" id="p3d">
+        <label for="photo">Product photo <span class="tag">Hi3D</span></label>
+        <p class="hint">Hi3D turns one clear photo into a 3D model. We scale it to your size and place it inside the box so you can check the fit.</p>
+        <div class="photo-row"><img id="thumb" alt="" hidden><input type="file" id="photo" accept="image/png,image/jpeg,image/webp"></div>
+        <div class="presets"><button type="button" id="make3d" class="go" disabled>Make 3D model</button><button type="button" id="sample3d" hidden>Use sample model</button></div>
+        <div class="note" id="h3msg" role="status"></div>
+      </div>
+    </fieldset>
+    <fieldset class="grp"><legend><span class="sn">2</span> Your design</legend>
+      <div class="modes" role="tablist" aria-label="How to design">
+        <button type="button" role="tab" id="tabai" aria-selected="true" aria-controls="paneai">Describe it <span class="tag">AI</span></button>
+        <button type="button" role="tab" id="tabpre" aria-selected="false" aria-controls="panepre">Use a preset</button>
+      </div>
+      <div class="ai" id="paneai" role="tabpanel" aria-labelledby="tabai">
+        <label for="dprompt">What should your box look like?</label>
+        <textarea id="dprompt" rows="3" maxlength="500" placeholder="e.g. Hari Raya kuih box, emerald green with gold songket lines and ketupat"></textarea>
+        <div class="chips" id="dchips"></div>
+        <div class="mrow"><label for="dmodel">AI model</label><select id="dmodel"><option value="">Default (free)</option></select></div>
+        <p class="hint" id="dmhint">Compare models: same prompt, different model. Models marked free run on the site's free Vercel credit; others need paid credit.</p>
+        <div class="presets"><button type="button" id="dgo" class="go">Generate design</button></div>
+        <p class="hint">Only your words and the product size are sent. The AI picks the box structure, colours and motifs on its own.</p>
+        <div class="note" id="dmsg" role="status"></div>
+      </div>
+      <div class="pre" id="panepre" role="tabpanel" aria-labelledby="tabpre" hidden>
+      <div>
+        <label for="style">Box style</label>
+        <select id="style">
+          <option value="lantern" selected>Chinese lantern, with cookie trays</option>
+          <option value="pumpkin">Pumpkin, 8 sides, petal top</option>
+          <option value="tuck">Reverse tuck end box</option>
+          <option value="custom" id="customopt" hidden>Custom shape (AI)</option>
+        </select>
+      </div>
+      <div>
+        <label for="theme">Festival</label>
+        <select id="theme">
+          <option value="halloween">Halloween</option>
+          <option value="cny" selected>Chinese New Year</option>
+          <option value="raya">Hari Raya Aidilfitri</option>
+          <option value="deepavali">Deepavali</option>
+          <option value="xmas">Christmas</option>
+          <option value="ai" id="aiopt" hidden>Your AI design</option>
+        </select>
+      </div>
+      </div>
+      <p class="hint or">Construction</p>
+      <div>
+        <label for="mat">Board</label>
+        <select id="mat">
+          <option value="0.45">Folding card, 350 gsm (0.45 mm)</option>
+          <option value="1.5">E-flute corrugated (1.5 mm)</option>
+          <option value="3">B-flute corrugated (3 mm)</option>
+        </select>
+      </div>
+      <label class="chk"><input type="checkbox" id="sup" checked> Inner parts: trays, liner or supports</label>
+      <label class="chk"><input type="checkbox" id="pcut" checked> Paper-cut windows (剪纸)</label>
+    </fieldset>
+    <fieldset class="grp"><legend><span class="sn">3</span> Your brand</legend>
+      <div>
+        <label for="brand">Brand on the box</label>
+        <input id="brand" value="Rumah Kuih Aminah" maxlength="28">
+      </div>
+      <div>
+        <label for="prod">Product line</label>
+        <input id="prod" value="Lucky cookies, 12 pcs" maxlength="34">
+      </div>
+    </fieldset>
+  </form>
+  <div class="right">
+    <div class="stage" id="stage">
+      <div class="msg" id="msg">Loading 3D preview…</div>
+      <ol class="steps" id="steps"><li></li></ol>
+      <div class="hud">
+        <button type="button" class="go" id="play">Fold it</button>
+        <input type="range" id="prog" min="0" max="1000" value="1000" aria-label="Fold progress">
+        <label class="chk"><input type="checkbox" id="xray"> See inside</label>
+        <label class="chk" id="prodlbl" hidden><input type="checkbox" id="prodshow" checked> My product</label>
+      </div>
+    </div>
+    <div class="dlbar">
+      <span class="dlh">Download</span>
+      <button type="button" id="dlpdf" class="go">PDF for print</button>
+      <button type="button" id="dlsvg">SVG dieline</button>
+      <button type="button" id="dldxf">DXF for cutter</button>
+      <button type="button" id="dlpng">3D picture</button>
+      <span class="note" id="copymsg" role="status">True size in mm, with cut, crease and artwork layers.</span>
+    </div>
+  </div>
+</div>
+</div></section>
+
+<section class="band sheet"><div class="wrap">
+  <div class="sheethead">
+    <div><h2 id="sheettitle">Dieline</h2><div class="legend"><span><i></i>Cut</span><span><i class="c"></i>Crease (fold)</span><span id="lgGlue" hidden><i class="g"></i>Glue area</span><span id="lgHole" hidden><i class="h"></i>Cord hole</span><span>Printed side shown</span></div></div>
+  </div>
+  <div class="svgbox" id="svgbox"></div>
+  <div id="asm"></div>
+  <div class="stats" id="stats"></div>
 </div></section>
 
 <section class="band hi3d" id="hi3d"><div class="wrap">
@@ -243,7 +377,614 @@ button:disabled{opacity:.45;cursor:not-allowed}
 <script src="vendor/OrbitControls.js"></script>
 <script src="vendor/GLTFLoader.js"></script>
 <script>
+{
 const $=id=>document.getElementById(id);
+const PRESETS=[["Tart box",160,110,60],["Mooncake",90,90,45],["Kuih jar",95,95,120],["Perfume",50,40,120],["Lip balm",25,25,80]];
+$('presets').innerHTML=PRESETS.map((p,i)=>`<button type="button" data-i="${i}">${p[0]}</button>`).join('');
+$('presets').onclick=e=>{const b=e.target.closest('button');if(!b)return;const p=PRESETS[b.dataset.i];$('L').value=p[1];$('W').value=p[2];$('H').value=p[3];rebuild(true)};
+
+const THEMES={
+ cny:{bg:'#b3001b',bg2:'#d4142f',gold:'#f2c14e',ink:'#fff3d6',greet:'Gong Xi Fa Cai',motif:'blossom',glyph:'福'},
+ raya:{bg:'#0d5c3f',bg2:'#137a53',gold:'#e8c35a',ink:'#fbf5e0',greet:'Selamat Hari Raya',motif:'ketupat',glyph:'☾'},
+ deepavali:{bg:'#6a1b7a',bg2:'#8e2a8f',gold:'#ffb02e',ink:'#fff1d9',greet:'Happy Deepavali',motif:'rangoli',glyph:'✺'},
+ halloween:{bg:'#1b0f24',bg2:'#3a1d4a',gold:'#ff7a1a',ink:'#fff1e0',greet:'Happy Halloween',motif:'bat',glyph:'',lobe:['#ffa94d','#c94f0a'],face:'#22102e'},
+ xmas:{bg:'#14532d',bg2:'#1d6b3c',gold:'#e9d38a',ink:'#ffffff',greet:'Merry Christmas',motif:'snow',glyph:'★'}
+};
+
+/* ---------- geometry: reverse tuck end carton, sheet coords in mm, y down ---------- */
+function geom(L,W,H,sup,pcut=false){
+  const g=Math.min(15,Math.max(8,W*.4)), t=Math.min(25,Math.max(10,W*.4),H*.5), d=Math.min(L*.45,W+t-2);
+  const T=t+W, B=T+H, SW=g+2*L+2*W, SH=T+H+W+t;
+  const x1=g,x2=g+L,x3=g+L+W,x4=g+2*L+W,x5=SW;
+  const rect=(a,b,c,e)=>[[a,b],[c,b],[c,e],[a,e]];
+  const tuck=(a,c,y0,y1)=>{const r=Math.min(t*.9,(c-a)*.25),s=Math.sign(y1-y0),p=[[a+1,y0]];for(let i=0;i<=8;i++){const k=Math.PI/2*i/8;p.push([a+1+r-r*Math.cos(k),y1-s*r+s*r*Math.sin(k)])}for(let i=0;i<=8;i++){const k=Math.PI/2*i/8;p.push([c-1-r+r*Math.sin(k),y1-s*r+s*r*Math.cos(k)])}p.push([c-1,y0]);return p};
+  const dust=(a,y0,dir)=>[[a,y0],[a+1.5,y0+dir*d*.6],[a+W*.35,y0+dir*d],[a+W-1.5,y0+dir*d],[a+W,y0]];
+  const P=[
+   {id:'front',poly:rect(x1,T,x2,B),pivot:[x1,T],face:'front'},
+   {id:'side1',poly:rect(x2,T,x3,B),pivot:[x2,T],parent:'front',ax:'y',dir:1,st:0,face:'side'},
+   {id:'back',poly:rect(x3,T,x4,B),pivot:[x3,T],parent:'side1',ax:'y',dir:1,st:0,face:'back'},
+   {id:'side2',poly:rect(x4,T,x5,B),pivot:[x4,T],parent:'back',ax:'y',dir:1,st:0,face:'side'},
+   {id:'glue',poly:[[x1,T],[x1,B],[0,B-g*.6],[0,T+g*.6]],pivot:[x1,T],parent:'front',ax:'y',dir:-1,st:0,off:[.6,0,0]},
+   {id:'d1t',poly:dust(x2,T,-1),pivot:[x2,T],parent:'side1',ax:'x',dir:-1,st:3,win:[0,.4],off:[0,-.8,0]},
+   {id:'d2t',poly:dust(x4,T,-1),pivot:[x4,T],parent:'side2',ax:'x',dir:-1,st:3,win:[0,.4],off:[0,-.8,0]},
+   {id:'d1b',poly:dust(x2,B,1),pivot:[x2,B],parent:'side1',ax:'x',dir:1,st:1,win:[0,.4],off:[0,.8,0]},
+   {id:'d2b',poly:dust(x4,B,1),pivot:[x4,B],parent:'side2',ax:'x',dir:1,st:1,win:[0,.4],off:[0,.8,0]},
+   {id:'lidT',poly:rect(x3,T-W,x4,T),pivot:[x3,T],parent:'back',ax:'x',dir:-1,st:3,win:[.3,1],face:'lid'},
+   {id:'tuckT',poly:tuck(x3,x4,T-W,T-W-t),pivot:[x3,T-W],parent:'lidT',ax:'x',dir:-1,st:4,off:[0,-.8,0]},
+   {id:'lidB',poly:rect(x1,B,x2,B+W),pivot:[x1,B],parent:'front',ax:'x',dir:1,st:1,win:[.3,.75]},
+   {id:'tuckB',poly:tuck(x1,x2,B+W,B+W+t),pivot:[x1,B+W],parent:'lidB',ax:'x',dir:1,st:1,win:[.65,1],off:[0,.8,0]}
+  ];
+  if(pcut)[['side1',x2,x3],['side2',x4,x5]].forEach(([id,a,b])=>{const c=paperCut((a+b)/2,(T+B)/2,b-a,H);if(c.length)P.find(q=>q.id===id).cutouts=c});const creases=[[[x1,T],[x1,B]],[[x2,T],[x2,B]],[[x3,T],[x3,B]],[[x4,T],[x4,B]],
+   [[x3,T],[x4,T]],[[x3,T-W],[x4,T-W]],[[x2,T],[x3,T]],[[x4,T],[x5,T]],
+   [[x1,B],[x2,B]],[[x1,B+W],[x2,B+W]],[[x2,B],[x3,B]],[[x4,B],[x5,B]]];
+  const G={clear:H*.15+W+t,kind:'tuck',L,W,H,g,t,d,T,B,SW,SH,P,creases,x:[x1,x2,x3,x4,x5],fc:[L/2,-H/2,-W/2],dim:[L,W,H],
+   steps:['Fold walls, glue side seam','Close the bottom','Drop in cradle and cross dividers','Close top flaps and lid','Tuck in'],size:`${+L.toFixed(1)}×${+W.toFixed(1)}×${+H.toFixed(1)}`,sizeL:'inside size, mm'};
+  const lh=Math.min(H*.2,15),hl=(L-3)/2,hw=(W-3)/2;
+  return finish(G,sup,{plat:[[-hl,-hw],[hl,-hw],[hl,hw],[-hl,hw]],legH:lh,floor:[L/2,-H,-W/2],cards:[L-3,W-3],cardH:H-lh-2});
+}
+const onSeg=(p,a,b)=>{const cr=(b[0]-a[0])*(p[1]-a[1])-(b[1]-a[1])*(p[0]-a[0]);if(Math.abs(cr)>1e-6*Math.hypot(b[0]-a[0],b[1]-a[1])+1e-6)return false;return p[0]>=Math.min(a[0],b[0])-1e-6&&p[0]<=Math.max(a[0],b[0])+1e-6&&p[1]>=Math.min(a[1],b[1])-1e-6&&p[1]<=Math.max(a[1],b[1])+1e-6};
+function cutEdges(G){const out=[];for(const p of G.P){const n=p.poly.length;for(let i=0;i<n;i++){const a=p.poly[i],b=p.poly[(i+1)%n];if(!G.creases.some(c=>onSeg(a,c[0],c[1])&&onSeg(b,c[0],c[1])))out.push([a,b])}}return out}
+const area=poly=>Math.abs(poly.reduce((s,p,i)=>{const q=poly[(i+1)%poly.length];return s+p[0]*q[1]-q[0]*p[1]},0)/2);
+
+/* ---------- geometry: N-sided pumpkin with petal top and hinged base ---------- */
+function geomPumpkin(L,W,H,sup,N=8,tb=0,pcut=false){
+  const PH=H,lh=Math.min(PH*.25,20);H+=2*tb;if(sup)H+=lh+tb;
+  const a0=Math.hypot(L,W)/2;
+  const a=a0+tb/2+(sup?tb+.5:0), s=2*a*Math.tan(Math.PI/N), l=a*1.15, th=Math.asin(a/l), g=Math.min(12,s*.3);
+  const T=l, B=T+H, SW=g+N*s, SH=l+H+2*a, x0=g, P=[], creases=[];
+  const petal=x=>{const xm=x+s/2,pts=[[x,T]],seg=(A,Bp)=>{const dx=Bp[0]-A[0],dy=Bp[1]-A[1],n=Math.hypot(dx,dy);for(let i=1;i<=12;i++){const t=i/12,b=Math.sin(Math.PI*t)*s*.07;pts.push([A[0]+dx*t+dy/n*b,A[1]+dy*t-dx/n*b])}};seg([x,T],[xm,T-l]);seg([xm,T-l],[x+s,T]);pts[pts.length-1]=[x+s,T];return pts};
+  for(let i=0;i<N;i++){const x=x0+i*s;
+    P.push({id:'p'+i,poly:[[x,T],[x+s,T],[x+s,B],[x,B]],pivot:[x,T],parent:i?'p'+(i-1):null,ax:'y',dir:1,ang:2*Math.PI/N,st:0});
+    P.push({id:'pt'+i,poly:petal(x),pivot:[x,T],parent:'p'+i,ax:'x',dir:-1,ang:th,st:3+(i%2)});
+    creases.push([[x,T],[x,B]],[[x,T],[x+s,T]]);}
+  if(pcut)for(const i of [1,3,5,7]){const p=P.find(q=>q.id==='p'+i),c=paperCut(x0+i*s+s/2,T+H/2,s,H);if(c.length)p.cutouts=c}P.push({id:'glue',poly:[[x0,T],[x0,B],[0,B-g*.6],[0,T+g*.6]],pivot:[x0,T],parent:'p0',ax:'y',dir:-1,ang:2*Math.PI/N,st:0,off:[.5,0,-.5]});
+  const bi=Math.min(N-1,Math.max(0,Math.ceil((a-s/2-x0)/s))),xb=x0+bi*s,R=s/(2*Math.sin(Math.PI/N)),cx=xb+s/2,cy=B+a,oct=[];for(let k=0;k<N;k++){const an=-Math.PI/2-Math.PI/N+k*2*Math.PI/N;oct.push([cx+R*Math.cos(an),cy+R*Math.sin(an)])}
+  P.push({id:'base',poly:oct,pivot:[xb,B],parent:'p'+bi,ax:'x',dir:1,st:1,off:[0,.8,0]});
+  creases.push([[xb,B],[xb+s,B]]);
+  const G={clear:l*1.05,kind:'pumpkin',N,a,s,l,th,g,T,B,SW,SH,P,creases,H,x0,fc:[s/2,-H/2,-a],dim:[2*a,2*a,H+l*Math.cos(th)],
+    stem:{x:s/2,y:l*Math.cos(th),z:-a,r:s*.09,len:Math.max(12,s*.4)},
+    steps:[`Fold the ${N} walls, glue the seam`,'Fold the base up','Drop in the cradle and wall liner','Close the first 4 petals','Close the last 4, add the stem'],
+    tb,a0,size:`${(2*a0).toFixed(0)} × ${PH.toFixed(0)}`,sizeL:`free space for the product, across × tall, mm (fits ${L.toFixed(0)}×${W.toFixed(0)} footprint)`};
+  const aL=a0+(sup?.5+tb/2:0),ac=a-tb/2-.5,Rc=ac/Math.cos(Math.PI/N),plat=[],sl=2*aL*Math.tan(Math.PI/N);for(let k=0;k<N;k++){const an=-Math.PI/2-Math.PI/N+k*2*Math.PI/N;plat.push([Rc*Math.cos(an),Rc*Math.sin(an)])}
+  return finish(G,sup,{plat,legH:lh,floor:[s/2,-H,-a],liner:{N,sl,h:H-lh-1-tb,pos:[s/2-sl/2,-H+lh+tb+(H-lh-1-tb)+.3,-(a-aL)]}});
+}
+/* ---------- paper-cut window (剪纸窗花): plum blossom, 4 leaves, 2 lozenges; cuts kept 8 mm from every fold ---------- */
+function paperCut(cx,cy,w,h){if($('theme').value==='ai'&&THEMES.ai&&THEMES.ai.windows&&THEMES.ai.windows.length)return themedCut(THEMES.ai.windows,cx,cy,w,h);
+  const k=Math.min((w-16)/2,(h-16)/5.8);if(k<6)return [];
+  const out=[],T=(pts)=>pts.map(([x,y])=>[cx+x*k,cy+y*k]);
+  const fl=[];for(let i=0;i<120;i++){const t=i/120*2*Math.PI,r=.58+.42*Math.abs(Math.cos(2.5*(t+Math.PI/2)));fl.push([r*Math.cos(t),r*Math.sin(t)])}out.push(T(fl));
+  if(k<9.5)return out;
+  const leaf=(x,y,al)=>{const L=1,wd=.42,ax=[Math.sin(al),-Math.cos(al)],nx=[-ax[1],ax[0]],p=[];for(let i=0;i<=16;i++){const u=-L/2+L*i/16,v=wd/2*Math.cos(Math.PI*u/L);p.push([x+ax[0]*u+nx[0]*v,y+ax[1]*u+nx[1]*v])}for(let i=15;i>0;i--){const u=-L/2+L*i/16,v=-wd/2*Math.cos(Math.PI*u/L);p.push([x+ax[0]*u+nx[0]*v,y+ax[1]*u+nx[1]*v])}return p};
+  const d=.5236;out.push(T(leaf(.42,-1.72,d)),T(leaf(-.42,-1.72,-d)),T(leaf(.42,1.72,Math.PI-d)),T(leaf(-.42,1.72,Math.PI+d)));
+  [-2.65,2.65].forEach(y=>out.push(T([[0,y-.25],[.16,y],[0,y+.25],[-.16,y]])));
+  return out;
+}
+/* ---------- geometry: 8-sided Chinese lantern (barrel) with lid, glued base and cookie trays ---------- */
+function geomLantern(L,W,H,sup,N=8,tb=0,pcut=true){
+  const PH=H,a0=Math.hypot(L,W)/2,Hm=H+2*tb+(sup?2*tb+2:0),C=Math.PI/N;
+  const a=a0+tb/2+(sup?tb+.6:0),s=2*a*Math.tan(C),a2=a*.58,s2=2*a2*Math.tan(C),th=52*Math.PI/180,hf=(a-a2)/Math.sin(th),g=Math.min(12,s*.3);
+  const hb=Math.min(9,s2*.3),R2=s2/(2*Math.sin(C)),hr=2.5,lw=Math.min(s2*.32,14),h1=hf*.5,h2=hf+3;
+  const T=hf+2*a2+h2+3,B=T+Hm,x0=g,P=[],creases=[];
+  for(let i=0;i<N;i++){const x=x0+i*s,m=x+s/2;
+    P.push({id:'p'+i,poly:[[x,T],[x+s,T],[x+s,B],[x,B]],pivot:[x,T],parent:i?'p'+(i-1):null,ax:'y',dir:1,ang:2*C,st:0});
+    P.push({id:'ut'+i,poly:[[x,T],[m-s2/2,T-hf],[m+s2/2,T-hf],[x+s,T]],pivot:[x,T],parent:'p'+i,ax:'x',dir:-1,ang:th,st:3});
+    P.push({id:'lt'+i,poly:[[x,B],[x+s,B],[m+s2/2,B+hf],[m-s2/2,B+hf]],pivot:[x,B],parent:'p'+i,ax:'x',dir:1,ang:th,st:1,win:[0,.5]});
+    creases.push([[x,T],[x,B]],[[x,T],[x+s,T]],[[x,B],[x+s,B]]);}
+  if(pcut)for(const i of [1,3,5,7]){const p=P.find(q=>q.id==='p'+i),c=paperCut(x0+i*s+s/2,T+Hm/2,s,Hm);if(c.length)p.cutouts=c}
+  P.push({id:'glue',poly:[[x0,T],[x0,B],[0,B-g*.6],[0,T+g*.6]],pivot:[x0,T],parent:'p0',ax:'y',dir:-1,ang:2*C,st:0,off:[.5,0,-.5]});
+  const frame=(A,Bq,c)=>{const ex=Bq[0]-A[0],ey=Bq[1]-A[1],el=Math.hypot(ex,ey),mx=(A[0]+Bq[0])/2-c[0],my=(A[1]+Bq[1])/2-c[1],nl=Math.hypot(mx,my);return {u:[ex/el,ey/el],n:[mx/nl,my/nl],phi:Math.atan2(-mx/nl,-my/nl),mid:[(A[0]+Bq[0])/2,(A[1]+Bq[1])/2]}};
+  const tab=(A,Bq,c,h,tp)=>{const {u,n,phi}=frame(A,Bq,c);return {poly:[A,Bq,[Bq[0]+n[0]*h-u[0]*h*tp,Bq[1]+n[1]*h-u[1]*h*tp],[A[0]+n[0]*h+u[0]*h*tp,A[1]+n[1]*h+u[1]*h*tp]],phi}};
+  const oct=(cx,cy,st)=>{const o=[];for(let k=0;k<N;k++){const an=st+k*2*C;o.push([cx+R2*Math.cos(an),cy+R2*Math.sin(an)])}return o};
+  // base: octagon hinged on one lower panel, 5 glue tabs fold up inside the lower panels, centre cord hole
+  const bi=Math.min(N-1,Math.max(0,Math.ceil((R2+hb-s/2-x0)/s))),mb=x0+bi*s+s/2,bc=[mb,B+hf+a2],bo=oct(bc[0],bc[1],-Math.PI/2-C);
+  P.push({id:'bcap',poly:bo,holes:[[bc[0],bc[1],hr]],pivot:[mb-s2/2,B+hf],parent:'lt'+bi,ax:'x',dir:1,ang:Math.PI/2-th,st:1,win:[.35,1]});
+  creases.push([[mb-s2/2,B+hf],[mb+s2/2,B+hf]]);
+  for(let k=2;k<=6;k++){const A=bo[k],Bq=bo[k+1],t=tab(A,Bq,bc,hb,.6);P.push({id:'bt'+k,poly:t.poly,pivot:A,parent:'bcap',phi:t.phi,ax:'x',dir:-1,ang:Math.PI/2-th+.07,st:1,win:[0,.35]});creases.push([A,Bq])}
+  // lid: octagon hinged on the back top panel, centre cord hole, tuck flap with a lock tab that goes through a slot in the front fold
+  const ti=N/2,ml=x0+ti*s+s/2,lc=[ml,T-hf-a2],lo=oct(lc[0],lc[1],Math.PI/2-C);
+  P.push({id:'lid',poly:lo,holes:[[lc[0],lc[1],hr]],pivot:[ml-s2/2,T-hf],parent:'ut'+ti,ax:'x',dir:-1,ang:Math.PI/2-th,st:4,win:[.05,.8]});
+  creases.push([[ml-s2/2,T-hf],[ml+s2/2,T-hf]]);
+  {const A=lo[4],Bq=lo[5],{u,n,phi,mid}=frame(A,Bq,lc),pt=(o,du,dn)=>[o[0]+u[0]*du+n[0]*dn,o[1]+u[1]*du+n[1]*dn];
+   P.push({id:'tuck',poly:[A,Bq,pt(Bq,-h1*.35,h1),pt(mid,lw/2,h1),pt(mid,lw/2-1.5,h2),pt(mid,-lw/2+1.5,h2),pt(mid,-lw/2,h1),pt(A,h1*.35,h1)],pivot:A,parent:'lid',phi,ax:'x',dir:-1,ang:Math.PI/2-th+.07,st:4,win:[0,.4]});creases.push([A,Bq])}
+  const slits=[[[x0+s/2-lw/2-.5,T],[x0+s/2+lw/2+.5,T]]];
+  const SW=x0+N*s,SH=B+hf+2*a2+hb+3,vh=hf*Math.cos(th);
+  const G={clear:Hm+hf*1.3,kind:'lantern',N,a,s,s2,a2,hf,th,vh,g,T,B,SW,SH,P,creases,slits,hr,lw,H:Hm,x0,packY:B+hf,fc:[s/2,-Hm/2,-a],dim:[2*a,2*a,Hm+2*vh+30],
+    deco:{top:[s/2,vh,-a],bot:[s/2,-Hm-vh,-a],r:Math.max(3,s2*.1),cord:Hm+2*vh},
+    steps:[`Fold the ${N} walls, glue the seam`,'Fold in the bottom, glue its 5 tabs','Glue in the washer, drop in the cookie trays','Fold in the top panels','Close the lid, push the lock tab into the slot','Thread the cord through every hole, knot it, add the tassel'],
+    tb,a0,size:`${(2*a0).toFixed(0)} × ${PH.toFixed(0)}`,sizeL:`room for the cookies, across × tall, mm (fits ${L.toFixed(0)}×${W.toFixed(0)} footprint)`};
+  let trays=null,washers=null;
+  if(sup){const at=a-tb-.6,Rt=at/Math.cos(C),tH=(Hm-2*tb-2)/2,rc=Math.min(at*.3,40),pl=[];for(let k=0;k<N;k++){const an=-Math.PI/2-C+k*2*C;pl.push([Rt*Math.cos(an),Rt*Math.sin(an)])}
+    const ck={n:6,rr:rc*2.12,rc,ct:Math.min(10,tH*.4)};G.tray={at,tH,...ck};
+    trays=[0,1].map(j=>({plat:pl,h:tH,hole:hr,label:`Cookie tray ${j+1}`,pos:[s/2,-Hm+tb+.4+j*(tH+.8),-a],win:j?[.5,1]:[.2,.65],cookies:ck}));
+    const Rw=Math.min(20,a2*.55);G.wR=Rw;washers=[{R:Rw,hr,pos:[s/2,-Hm-vh+.7,-a],win:[0,.22]}]}
+  return finish(G,sup,{washers,trays});
+}
+function paintLantern(G,th,brand,prod){
+  const k=Math.min(2048/G.SW,2048/G.SH,8),cv=document.createElement('canvas');cv.width=Math.round(G.SW*k);cv.height=Math.round(G.SH*k);
+  const c=cv.getContext('2d');c.scale(k,k);const {s,T,B,H,x0,hf}=G,gold=th.gold,r0=th.bg,r1=th.bg2;
+  const path=p=>{c.beginPath();p.poly.forEach((q,i)=>i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]));c.closePath()};
+  const box=p=>{const X=p.poly.map(q=>q[0]),Y=p.poly.map(q=>q[1]);return [Math.min(...X),Math.max(...X),Math.min(...Y),Math.max(...Y)]};
+  for(const p of G.P){if(p.insert!==undefined)continue;const [xa,xb,ya,yb]=box(p);path(p);
+    if(/^(glue|bt|tuck)/.test(p.id)){c.fillStyle='#d9cdb8';c.fill();continue}
+    if(p.id==='lid'||p.id==='bcap'){const cx=(xa+xb)/2,cy=(ya+yb)/2,R=(xb-xa)/2,gr=c.createRadialGradient(cx,cy,R*.1,cx,cy,R);gr.addColorStop(0,'#fff2c2');gr.addColorStop(1,gold);c.fillStyle=gr;c.fill();
+      c.save();path(p);c.clip();c.strokeStyle=r0;c.globalAlpha=.55;c.lineWidth=R*.05;[.42,.72].forEach(f=>{c.beginPath();c.arc(cx,cy,R*f,0,7);c.stroke()});c.restore();continue}
+    const gr=c.createLinearGradient(xa,0,xb,0);gr.addColorStop(0,r0);gr.addColorStop(.5,r1);gr.addColorStop(1,r0);c.fillStyle=gr;c.fill();
+    c.save();path(p);c.clip();const x=p.pivot[0];
+    if(/^[ul]t/.test(p.id)){const up=p.id[0]==='u',bw=hf*.2;c.fillStyle='#000';c.globalAlpha=.32;c.fillRect(xa,ya,xb-xa,yb-ya);c.globalAlpha=1;
+      c.fillStyle=gold;c.fillRect(x,up?T-bw:B,s,bw);c.strokeStyle=gold;c.lineWidth=s*.02;c.globalAlpha=.8;c.beginPath();c.moveTo(x+s/2,up?T-bw:B+bw);c.lineTo(x+s/2,up?T-hf:B+hf);c.stroke();
+      c.globalAlpha=1;c.fillStyle=gold;for(let i=1;i<4;i++){c.beginPath();c.arc(x+s*i/4,up?T-bw*1.7:B+bw*1.7,s*.025,0,7);c.fill()}}
+    else{c.strokeStyle=gold;c.lineWidth=s*.035;[x,x+s].forEach(v=>{c.beginPath();c.moveTo(v,T);c.lineTo(v,B);c.stroke()});
+      c.strokeStyle='#fff';c.globalAlpha=.12;c.lineWidth=s*.015;[.3,.7].forEach(f=>{c.beginPath();c.moveTo(x+s*f,T);c.lineTo(x+s*f,B);c.stroke()});c.globalAlpha=1}
+    c.restore()}
+  for(const p of G.P)(p.cutouts||[]).forEach(cu=>{c.beginPath();cu.forEach((q,i)=>i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]));c.closePath();c.strokeStyle=gold;c.lineWidth=1.8;c.stroke()});
+  // front: gold diamond with the festival glyph
+  const fx=x0+s/2,fy=T+H*.5,d=Math.min(s*.62,H*.5);
+  if(th.glyph&&th.motif==='blossom'){c.save();c.translate(fx,fy);c.rotate(Math.PI/4);c.fillStyle=gold;c.fillRect(-d/2,-d/2,d,d);c.strokeStyle=r0;c.lineWidth=d*.04;c.strokeRect(-d*.42,-d*.42,d*.84,d*.84);c.restore();
+    c.save();c.translate(fx,fy);c.fillStyle=r0;c.textAlign='center';c.textBaseline='middle';c.font=`800 ${d*.62}px "Noto Sans SC","PingFang SC","Heiti SC","Microsoft YaHei","WenQuanYi Zen Hei",sans-serif`;c.fillText(th.glyph,0,d*.04);c.restore()}
+  else emblem(c,th,fx,fy,d*.5);
+  const side=(i,str,sz)=>{const xx=x0+i*s+s/2;c.save();c.translate(xx,T+H/2);c.rotate(-Math.PI/2);text(c,str,0,0,H*.85,sz,gold,800);c.restore()};
+  side(2,th.greet,s*.2);side(6,th.greet,s*.2);
+  const x4=x0+4*s+s/2;c.save();c.translate(x4,T+H/2);c.rotate(-Math.PI/2);text(c,brand,0,-s*.12,H*.85,s*.18,gold,800);text(c,prod,0,s*.16,H*.85,s*.1,gold,400);c.restore();
+  paintInserts(c,G);
+  for(const p of G.P){if(!p.cookies)continue;const C=p.cookies,[px,py]=p.pivot;c.save();c.setLineDash([2,1.5]);c.strokeStyle='#b59a72';c.lineWidth=.5;
+    for(let i=0;i<C.n;i++){const an=i*2*Math.PI/C.n+Math.PI/C.n;c.beginPath();c.arc(px+C.rr*Math.cos(an),py-C.rr*Math.sin(an),C.rc,0,7);c.stroke()}c.restore()}
+  return cv;
+}
+/* ---------- inner supports: a cradle with fold-down legs + two slotted cross dividers, packed on the same sheet ---------- */
+function finish(G,sup,S){
+  const rp=G.P[0].pivot;
+  if(!sup){G.P.forEach(p=>{if(p.st>2)p.st--});G.steps.splice(2,1)}
+  else{
+    const N=S.plat?S.plat.length:8,h=S.legH||0,tp=Math.tan(Math.PI/N),items=[];
+    // cradle
+    if(S.plat){const legs=[];S.plat.forEach((A,i)=>{const B=S.plat[(i+1)%N],ex=B[0]-A[0],ey=B[1]-A[1],el=Math.hypot(ex,ey),ux=ex/el,uy=ey/el,mx=(A[0]+B[0])/2,my=(A[1]+B[1])/2,nl=Math.hypot(mx,my),nx=mx/nl,ny=my/nl;
+      legs.push({A,B,poly:[A,B,[B[0]+nx*h-ux*h*tp,B[1]+ny*h-uy*h*tp],[A[0]+nx*h+ux*h*tp,A[1]+ny*h+uy*h*tp]],n3:[nx,-ny]})});
+    const all=S.plat.concat(...legs.map(l=>l.poly)),bx=[Math.min(...all.map(q=>q[0])),Math.max(...all.map(q=>q[0]))],by=[Math.min(...all.map(q=>q[1])),Math.max(...all.map(q=>q[1]))];
+    items.push({w:bx[1]-bx[0],h:by[1]-by[0],place:(ox,oy)=>{const cx=ox-bx[0],cy=oy-by[0],m=q=>[q[0]+cx,q[1]+cy];
+      G.P.push({id:'cradle',insert:'Cradle',poly:S.plat.map(m),pivot:[cx,cy],free:{pos:[S.floor[0],S.floor[1]+h,S.floor[2]],rot:[-Math.PI/2,0,0],st:2,win:[.3,.75],lift:G.H*1.6}});
+      legs.forEach((l,i)=>{const e3=[l.n3[1],-l.n3[0]];G.P.push({id:'leg'+i,insert:'',poly:l.poly.map(m),pivot:m(l.A),parent:'cradle',phi:Math.atan2(e3[1],e3[0]),ax:'x',dir:-1,st:2,win:[0,.3]});G.creases.push([m(l.A),m(l.B)])})}})}
+    // cord washers: small octagon with a centre hole, glued inside the base
+    if(S.washers)S.washers.forEach((Wr,j)=>{const pl=[];for(let k=0;k<8;k++){const an=-Math.PI/2-Math.PI/8+k*Math.PI/4;pl.push([Wr.R*Math.cos(an),Wr.R*Math.sin(an)])}
+      items.push({w:2*Wr.R,h:2*Wr.R,place:(ox,oy)=>{const cx=ox+Wr.R,cy=oy+Wr.R;G.P.push({id:'washer'+j,insert:'',poly:pl.map(q=>[q[0]+cx,q[1]+cy]),pivot:[cx,cy],holes:[[cx,cy,Wr.hr]],free:{pos:Wr.pos,rot:[-Math.PI/2,0,0],st:2,win:Wr.win}})}})});
+    // cookie trays: octagon floor with fold-up walls
+    if(S.trays)S.trays.forEach((Tr,j)=>{const n=Tr.plat.length,hh=Tr.h,walls=[];Tr.plat.forEach((A,i)=>{const Bq=Tr.plat[(i+1)%n],mx=(A[0]+Bq[0])/2,my=(A[1]+Bq[1])/2,nl=Math.hypot(mx,my),nx=mx/nl,ny=my/nl;
+        walls.push({A,B:Bq,poly:[A,Bq,[Bq[0]+nx*hh,Bq[1]+ny*hh],[A[0]+nx*hh,A[1]+ny*hh]],n3:[nx,-ny]})});
+      const all=Tr.plat.concat(...walls.map(w=>w.poly)),bx=[Math.min(...all.map(q=>q[0])),Math.max(...all.map(q=>q[0]))],by=[Math.min(...all.map(q=>q[1])),Math.max(...all.map(q=>q[1]))];
+      items.push({w:bx[1]-bx[0],h:by[1]-by[0],place:(ox,oy)=>{const cx=ox-bx[0],cy=oy-by[0],m=q=>[q[0]+cx,q[1]+cy];
+        G.P.push({id:'tray'+j,insert:Tr.label,poly:Tr.plat.map(m),pivot:[cx,cy],holes:Tr.hole?[[cx,cy,Tr.hole]]:undefined,cookies:Tr.cookies,free:{pos:Tr.pos,rot:[-Math.PI/2,0,0],st:2,win:Tr.win}});
+        walls.forEach((w,i)=>{const e3=[w.n3[1],-w.n3[0]];G.P.push({id:'tw'+j+'_'+i,insert:'',poly:w.poly.map(m),pivot:m(w.A),parent:'tray'+j,phi:Math.atan2(e3[1],e3[0]),ax:'x',dir:1,st:2,win:[0,.3]});G.creases.push([m(w.A),m(w.B)])})}})});
+    // dividers
+    if(S.cards){const ch=S.cardH;S.cards.forEach((w,j)=>{const notch=j?[[w,0],[w,ch],[w/2+1,ch],[w/2+1,ch/2],[w/2-1,ch/2],[w/2-1,ch],[0,ch],[0,0]]:[[0,0],[w/2-1,0],[w/2-1,ch/2],[w/2+1,ch/2],[w/2+1,0],[w,0],[w,ch],[0,ch]];
+      items.push({w,h:ch,place:(ox,oy)=>G.P.push({id:'card'+j,insert:j?'Divider B':'Divider A',poly:notch.map(q=>[q[0]+ox,q[1]+oy]),pivot:[ox+w/2,oy+ch/2],free:{pos:[S.floor[0],S.floor[1]+h+ch/2+.4,S.floor[2]],rot:[0,j?Math.PI/2:0,0],st:2,win:[.55+j*.15,.85+j*.15],lift:G.H*1.6}})})})}
+    if(S.liner){const {N:n,sl,h:lh2,pos}=S.liner,gl=Math.min(12,sl*.3);
+      items.push({w:gl+n*sl,h:lh2,place:(ox,oy)=>{for(let i=0;i<n;i++){const x=ox+gl+i*sl,pc={id:'ln'+i,insert:i===2?'Wall liner':'',poly:[[x,oy],[x+sl,oy],[x+sl,oy+lh2],[x,oy+lh2]],pivot:[x,oy]};
+          if(i)Object.assign(pc,{parent:'ln'+(i-1),ax:'y',dir:1,ang:2*Math.PI/n,st:2,win:[0,.35]});else pc.free={pos,rot:[0,0,0],st:2,win:[.45,1]};
+          G.P.push(pc);G.creases.push([[x,oy],[x,oy+lh2]])}
+        const x0=ox+gl;G.P.push({id:'lglue',insert:'',poly:[[x0,oy],[x0,oy+lh2],[ox,oy+lh2-gl*.6],[ox,oy+gl*.6]],pivot:[x0,oy],parent:'ln0',ax:'y',dir:-1,ang:2*Math.PI/n,st:2,win:[0,.35],off:[.5,0,-.5]})}})}
+    // shelf packing below the carton
+    const gap=6,PY=G.packY||G.B;let cx=Math.max(...G.P.flatMap(p=>p.poly.filter(q=>q[1]>PY+1).map(q=>q[0])),0)+gap,cy=PY+gap,sh=0;
+    for(const it of items){if(cx+it.w>G.SW-2){cy=Math.max(cy+sh,G.SH)+gap;cx=gap;sh=0}it.place(cx,cy);cx+=it.w+gap;sh=Math.max(sh,it.h)}
+    G.SW=Math.max(G.SW,...G.P.flatMap(p=>p.poly.map(q=>q[0]+2)));G.SH=Math.max(G.SH,...G.P.flatMap(p=>p.poly.map(q=>q[1]+2)));
+  }
+  G.fl=[G.SW/2-rp[0],-(G.SH/2-rp[1]),0];return G;
+}
+function paintInserts(c,G){for(const p of G.P){if(p.insert===undefined)continue;c.beginPath();p.poly.forEach((q,i)=>i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]));c.closePath();c.fillStyle='#e3d6bf';c.fill();
+  if(p.insert){const xs=p.poly.map(q=>q[0]),ys=p.poly.map(q=>q[1]),x=(Math.min(...xs)+Math.max(...xs))/2,y=(Math.min(...ys)+Math.max(...ys))/2;text(c,p.insert,x,p.id==='card1'?y-(Math.max(...ys)-Math.min(...ys))*.3:p.holes?y+9:y,(Math.max(...xs)-Math.min(...xs))*(p.holes?.24:.5),8,'#8a7a5e',600)}}}
+function paintPumpkin(G,th,brand,prod){
+  const k=Math.min(2048/G.SW,2048/G.SH,8),cv=document.createElement('canvas');cv.width=Math.round(G.SW*k);cv.height=Math.round(G.SH*k);
+  const c=cv.getContext('2d');c.scale(k,k);const [lt,dk]=th.lobe||[th.bg2,th.bg],{s,T,B,H,x0,N}=G;
+  const path=p=>{c.beginPath();p.poly.forEach((q,i)=>i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]));c.closePath()};
+  for(const p of G.P){if(p.insert!==undefined)continue;if(p.id==='glue'){path(p);c.fillStyle='#d9cdb8';c.fill();continue}
+    const xs=p.poly.map(q=>q[0]),a=Math.min(...xs),b=Math.max(...xs),gr=c.createLinearGradient(a,0,b,0);
+    if(p.id==='base'){gr.addColorStop(0,dk);gr.addColorStop(1,dk)}else{gr.addColorStop(0,dk);gr.addColorStop(.5,lt);gr.addColorStop(1,dk)}
+    path(p);c.fillStyle=gr;c.fill();
+    if(p.id.startsWith('pt')){const xm=p.pivot[0]+s/2;c.strokeStyle=dk;c.globalAlpha=.5;c.lineWidth=s*.02;c.beginPath();c.moveTo(xm,T);c.lineTo(xm,T-G.l*.85);c.stroke();c.globalAlpha=1}
+    if(/^p\d/.test(p.id)){c.save();path(p);c.clip();c.strokeStyle=dk;c.globalAlpha=.35;c.lineWidth=s*.015;[.28,.72].forEach(f=>{c.beginPath();c.moveTo(p.pivot[0]+s*f,T);c.quadraticCurveTo(p.pivot[0]+s*(f+(f<.5?-.06:.06)),T+H/2,p.pivot[0]+s*f,B);c.stroke()});c.restore()}
+  }
+  const cx=x0+s/2,cy=T+H*.48;
+  if(th.face){face(c,cx,cy,s*.92,H*.62,th.face,'#ffd23f')}else{emblem(c,th,cx,cy,Math.min(s,H)*.3)}
+  const side=(i,str,col,sz)=>{const x=x0+i*s+s/2;c.save();c.translate(x,T+H/2);c.rotate(-Math.PI/2);text(c,str,0,0,H*.85,sz,col,800);c.restore()};
+  const fg=th.face||th.gold;
+  side(2,th.greet,fg,s*.2);side(6,th.greet,fg,s*.2);
+  const x4=x0+4*s+s/2;c.save();c.translate(x4,T+H/2);c.rotate(-Math.PI/2);text(c,brand,0,-s*.12,H*.85,s*.18,fg,800);text(c,prod,0,s*.16,H*.85,s*.1,fg,400);c.restore();
+  cutOutline(c,G,th.face||th.gold);paintInserts(c,G);return cv;
+}
+function face(c,cx,cy,w,h,col,glow){c.save();c.translate(cx,cy);
+  const tri=(x,y,r,f)=>{c.beginPath();c.moveTo(x-r,y+r*.7*f);c.lineTo(x+r,y+r*.7*f);c.lineTo(x,y-r*.8*f);c.closePath()};
+  const draw=e=>{tri(-w*.22,-h*.22,w*.15,1);c.fill();tri(w*.22,-h*.22,w*.15,1);c.fill();tri(0,h*.02,w*.07,1);c.fill();
+    c.beginPath();c.moveTo(-w*.4,h*.14);const n=7;for(let i=0;i<=n;i++){const x=-w*.4+i*w*.8/n;c.lineTo(x,h*.14+(i%2?h*.1:0))}c.quadraticCurveTo(0,h*.62,-w*.4,h*.14);c.fill()};
+  c.fillStyle=col;draw();c.globalAlpha=.55;c.fillStyle=glow;c.scale(.8,.8);c.translate(0,h*.03);draw();c.restore()}
+
+/* ---------- artwork: one canvas the size of the sheet ---------- */
+function paint(G,th,brand,prod){
+  const k=Math.min(2048/G.SW,2048/G.SH,8),cv=document.createElement('canvas');cv.width=Math.round(G.SW*k);cv.height=Math.round(G.SH*k);
+  const c=cv.getContext('2d');c.scale(k,k);
+  c.save();c.beginPath();for(const p of G.P){if(p.id==='glue')continue;p.poly.forEach((q,i)=>i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]));c.closePath()}c.clip();
+  const gr=c.createLinearGradient(0,0,0,G.SH);gr.addColorStop(0,th.bg2);gr.addColorStop(1,th.bg);c.fillStyle=gr;c.fillRect(0,0,G.SW,G.SH);
+  let s=7;const rnd=()=>(s=s*16807%2147483647)/2147483647;
+  const unit=Math.max(10,Math.min(G.L,G.W,G.H)/4);
+  c.globalAlpha=.22;for(let y=unit/2;y<G.SH;y+=unit*1.15)for(let x=((y/unit|0)%2)*unit*.55;x<G.SW;x+=unit*1.1)motif(c,th,x+rnd()*2,y+rnd()*2,unit*.32,rnd()*6.28);c.globalAlpha=1;
+  const [x1,x2,x3,x4,x5]=G.x,T=G.T,B=G.B;
+  const trim=(a,b,c2,e)=>{c.strokeStyle=th.gold;c.lineWidth=Math.max(.8,G.H*.012);const m=Math.min(c2-a,e-b)*.06+1.5;c.strokeRect(a+m,b+m,c2-a-2*m,e-b-2*m)};
+  [[x1,x2],[x2,x3],[x3,x4],[x4,x5]].forEach(([a,b])=>trim(a,T,b,B));
+  // front
+  const fw=G.L,fh=G.H,cx=(x1+x2)/2,em=Math.min(fw,fh)*.32;
+  emblem(c,th,cx,T+fh*.36,em);
+  text(c,brand,cx,T+fh*.36+em*.75,fw*.82,fh*.13,th.ink,800);
+  text(c,th.greet,cx,T+fh*.36+em*.75+fh*.13,fw*.7,fh*.075,th.gold,600);
+  text(c,prod,cx,B-fh*.08,fw*.8,fh*.065,th.ink,400);
+  // back
+  const bx=(x3+x4)/2;
+  text(c,brand,bx,T+fh*.2,fw*.8,fh*.09,th.ink,800);
+  text(c,'Made in Malaysia. Store in a cool, dry place.',bx,T+fh*.32,fw*.85,fh*.05,th.ink,400);
+  const bw=Math.min(fw*.38,40),bh=Math.min(fh*.22,18),by=B-fh*.1-bh;c.fillStyle='#fff';c.fillRect(bx-bw/2-2,by-2,bw+4,bh+4);c.fillStyle='#111';
+  for(let i=0,x=bx-bw/2;x<bx+bw/2;i++){const w=(rnd()<.5?.35:.8)*bw/40;if(i%2)c.fillRect(x,by,w,bh);x+=w}
+  // sides: vertical greeting
+  [[x2,x3,'side1'],[x4,x5,'side2']].filter(q=>!G.P.find(p=>p.id===q[2]).cutouts).forEach(([a,b])=>{c.save();c.translate((a+b)/2,(T+B)/2);c.rotate(-Math.PI/2);text(c,th.greet,0,0,G.H*.8,(b-a)*.16,th.gold,800);c.restore()});
+  // top lid: emblem + brand, rotated so it reads from the front
+  c.save();c.translate((x3+x4)/2,T-G.W/2);c.rotate(Math.PI);if(G.L>G.W*1.3){const er=Math.min(G.W,G.L)*.24;emblem(c,th,-G.L*.5+er*1.4,0,er);text(c,brand,er*1.2,0,G.L-er*4.2,G.W*.14,th.ink,800)}else{const er=Math.min(G.W,G.L)*.2;emblem(c,th,0,-G.W*.12,er);text(c,brand,0,G.W*.22,G.L*.8,G.W*.11,th.ink,800)};c.restore();
+  c.restore();
+  // glue flap: plain board
+  cutOutline(c,G,th.gold);c.fillStyle='#d9cdb8';c.beginPath();G.P.find(p=>p.id==='glue').poly.forEach((q,i)=>i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]));c.fill();
+  paintInserts(c,G);return cv;
+}
+function cutOutline(c,G,col){for(const p of G.P)(p.cutouts||[]).forEach(cu=>{c.beginPath();cu.forEach((q,i)=>i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]));c.closePath();c.strokeStyle=col;c.lineWidth=1.8;c.stroke()})}function text(c,str,x,y,maxW,size,col,wt){c.fillStyle=col;c.textAlign='center';c.textBaseline='middle';let fs=size;c.font=`${wt} ${fs}px Archivo, system-ui, sans-serif`;const w=c.measureText(str).width;if(w>maxW){fs*=maxW/w;c.font=`${wt} ${fs}px Archivo, system-ui, sans-serif`}c.fillText(str,x,y)}
+function motif(c,th,x,y,r,a){c.save();c.translate(x,y);c.rotate(a);c.fillStyle=th.gold;c.strokeStyle=th.gold;c.lineWidth=r*.12;
+  if(th.motif==='custom'){c.rotate(-a);if(th.patternImg)c.drawImage(th.patternImg,-r,-r,2*r,2*r);else{c.beginPath();c.arc(0,0,r*.3,0,7);c.fill()}}
+  else if(th.motif==='blossom'){for(let i=0;i<5;i++){const k=i*1.2566;c.beginPath();c.arc(Math.cos(k)*r*.55,Math.sin(k)*r*.55,r*.42,0,7);c.fill()}c.fillStyle=th.bg;c.beginPath();c.arc(0,0,r*.25,0,7);c.fill()}
+  else if(th.motif==='ketupat'){c.rotate(-a+Math.PI/4);c.strokeRect(-r*.6,-r*.6,r*1.2,r*1.2);c.beginPath();for(let i=-1;i<=1;i++){c.moveTo(i*r*.3,-r*.6);c.lineTo(i*r*.3,r*.6);c.moveTo(-r*.6,i*r*.3);c.lineTo(r*.6,i*r*.3)}c.stroke()}
+  else if(th.motif==='rangoli'){for(let i=0;i<8;i++){const k=i*.785;c.beginPath();c.ellipse(Math.cos(k)*r*.5,Math.sin(k)*r*.5,r*.32,r*.14,k,0,7);c.fill()}c.beginPath();c.arc(0,0,r*.2,0,7);c.fill()}
+  else if(th.motif==='bat'){c.rotate(-a*.85);bat(c,r*1.2)}
+  else{for(let i=0;i<6;i++){c.rotate(1.0472);c.beginPath();c.moveTo(0,0);c.lineTo(0,r);c.moveTo(0,r*.6);c.lineTo(r*.2,r*.8);c.moveTo(0,r*.6);c.lineTo(-r*.2,r*.8);c.stroke()}}
+  c.restore()}
+function emblem(c,th,x,y,r){c.save();c.translate(x,y);if(th.emblemImg){c.fillStyle=th.gold;c.beginPath();c.arc(0,0,r*.95,0,7);c.fill();c.fillStyle=th.bg;c.beginPath();c.arc(0,0,r*.86,0,7);c.fill();c.save();c.beginPath();c.arc(0,0,r*.86,0,7);c.clip();c.drawImage(th.emblemImg,-r*.8,-r*.8,r*1.6,r*1.6);c.restore();c.restore();return}
+  c.fillStyle=th.gold;c.beginPath();if(th.motif==='blossom'||th.motif==='ketupat'){c.rotate(Math.PI/4);c.rect(-r*.72,-r*.72,r*1.44,r*1.44);c.fill();c.rotate(-Math.PI/4)}else{c.arc(0,0,r*.95,0,7);c.fill()}
+  c.fillStyle=th.bg;c.beginPath();c.arc(0,0,r*.78,0,7);c.fill();c.globalAlpha=1;
+  if(th.motif==='ketupat'){c.fillStyle=th.gold;c.beginPath();c.arc(-r*.05,0,r*.5,0,7);c.fill();c.fillStyle=th.bg;c.beginPath();c.arc(r*.12,-r*.05,r*.44,0,7);c.fill();c.fillStyle=th.gold;star(c,r*.32,-r*.05,r*.14)}
+  else if(th.motif==='snow'){c.fillStyle=th.gold;c.beginPath();c.moveTo(0,-r*.6);c.lineTo(r*.42,r*.45);c.lineTo(-r*.42,r*.45);c.fill();c.fillStyle='#e4002b';[[-.15,.05],[.18,.22],[0,-.2]].forEach(([a,b])=>{c.beginPath();c.arc(a*r,b*r,r*.07,0,7);c.fill()})}
+  else if(th.motif==='bat'){c.fillStyle=th.gold;c.beginPath();c.arc(0,0,r*.66,0,7);c.fill();c.fillStyle=th.bg;bat(c,r*.62)}
+  else if(th.motif==='rangoli'){motif(c,th,0,0,r*.62,0);c.fillStyle=th.bg;c.beginPath();c.arc(0,0,r*.14,0,7);c.fill()}
+  else{text(c,th.glyph,0,r*.05,r*1.2,r*.95,th.gold,800)}
+  c.restore()}
+function bat(c,r){const p=[[-1,0],[-.55,-.35],[-.2,-.08],[-.08,-.28],[0,-.15],[.08,-.28],[.2,-.08],[.55,-.35],[1,0],[.75,.05],[.6,.3],[.4,.12],[.2,.3],[0,.12],[-.2,.3],[-.4,.12],[-.6,.3],[-.75,.05]];c.beginPath();p.forEach(([x,y],i)=>i?c.lineTo(x*r,y*r):c.moveTo(x*r,y*r));c.closePath();c.fill()}
+function star(c,x,y,r){c.beginPath();for(let i=0;i<10;i++){const k=i*Math.PI/5-Math.PI/2,q=i%2?r*.45:r;c.lineTo(x+Math.cos(k)*q,y+Math.sin(k)*q)}c.fill()}
+
+/* ---------- creases with lock slots cut out ---------- */
+function creasesOut(G){const out=[];for(const c of G.creases){let segs=[c];for(const sl of G.slits||[]){if(!(onSeg(sl[0],c[0],c[1])&&onSeg(sl[1],c[0],c[1])))continue;
+  const dx=c[1][0]-c[0][0],dy=c[1][1]-c[0][1],L2=dx*dx+dy*dy,t=q=>((q[0]-c[0][0])*dx+(q[1]-c[0][1])*dy)/L2,P=u=>[c[0][0]+dx*u,c[0][1]+dy*u],t0=Math.min(t(sl[0]),t(sl[1])),t1=Math.max(t(sl[0]),t(sl[1]));segs=[[c[0],P(t0)],[P(t1),c[1]]]}out.push(...segs)}return out}
+const holesOf=G=>G.P.flatMap(p=>p.holes||[]);
+/* ---------- assembly notes: numbered callouts and zoomed details (lantern) ---------- */
+function notesOf(G){
+  if(G.kind!=='lantern')return null;
+  const pc=id=>G.P.find(p=>p.id===id),box=ps=>{const q=ps.flatMap(p=>p.poly);const X=q.map(v=>v[0]),Y=q.map(v=>v[1]);return [Math.min(...X),Math.min(...Y),Math.max(...X),Math.max(...Y)]},
+    cen=p=>{const b=box([p]);return [(b[0]+b[2])/2,(b[1]+b[3])/2]},vb=(b,m)=>[b[0]-m,b[1]-m,b[2]-b[0]+2*m,b[3]-b[1]+2*m];
+  const marks=[],add=(n,to,dx,dy)=>marks.push({n,to,at:[to[0]+dx,to[1]+dy]});
+  const gl=pc('glue'),tk=pc('tuck'),lid=pc('lid'),bc=pc('bcap'),w=pc('washer0'),tw=pc('tw0_2');
+  add(1,cen(gl),-16,-12);
+  const tabs=G.P.filter(p=>/^bt/.test(p.id));if(pc('bt4'))add(2,cen(pc('bt4')),0,13);
+  add(3,cen(tk),G.a2*.9+16,0);
+  add(4,[G.x0+G.s/2,G.T],G.s*.3,-G.hf*.62);
+  holesOf(G).forEach(([x,y])=>add(5,[x,y],-11,-11));
+  if(w){const b=box([w]);add(6,cen(w),0,(b[3]-b[1])/2+11)}
+  if(tw)add(7,cen(tw),15,0);
+  const p1=pc('p1');if(p1&&p1.cutouts)add(8,[G.x0+1.5*G.s,G.T+G.H/2],0,-(G.H/2+G.hf+12));
+  const det=[];
+  det.push({n:[1],title:'Glue flap (糊口)',text:'Glued inside wall 8 to close the ring.',vb:vb([0,G.T,G.x0+G.s*.7,G.B],8)});
+  det.push({n:[3],title:'Tuck flap (插舌) with lock tab (卡舌)',text:'Folds down inside the front top panel. Its narrow end is the lock tab.',vb:vb(box([lid,tk]),6)});
+  det.push({n:[4],title:'Lock slot (卡槽)',text:`A ${(G.lw+1).toFixed(0)} mm slit in the front fold. The lock tab pokes through it, so the lid can't spring open.`,vb:vb([G.x0+G.s/2-14,G.T-G.hf*.62-8,G.x0+G.s/2+G.s*.3+10,G.T+10],2)});
+  det.push({n:[2,5],title:'Base glue tabs (粘片) and cord hole',text:'5 tabs fold up and glue inside the lower panels. The Ø5 mm hole takes the cord.',vb:vb(box([bc,...tabs]),6)});
+  if(p1&&p1.cutouts)det.push({n:[8],title:'Paper-cut window (剪纸窗花)',text:'Plum blossom, 4 leaves and 2 lozenges. Every cut stays 8 mm from a fold, with at least 3 mm of board between cuts.',vb:vb([G.x0+G.s*.75,G.T-4,G.x0+G.s*2.25,G.B+4],2)});
+  if(w){const b=box([w]);det.push({n:[6],title:'Washer (垫片)',text:'Glued inside the base around the hole, so the knot cannot tear through.',vb:vb([b[0],b[1]-14,b[2],b[3]+19],5)})}
+  return {marks,det};
+}
+function notesSvg(G,N){if(!N)return '';
+  const bub=(x,y,n)=>`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="6" fill="var(--ink)"/><text x="${x.toFixed(1)}" y="${(y+.3).toFixed(1)}" font-size="7.6" font-weight="700" fill="var(--bg)" text-anchor="middle" dominant-baseline="central" font-family="Archivo,system-ui,sans-serif">${n}</text>`;
+  return `<g id="notes">${(G.slits||[]).map(l=>`<line x1="${l[0][0]}" y1="${l[0][1]}" x2="${l[1][0]}" y2="${l[1][1]}" stroke="var(--cut)" stroke-width="1.6" stroke-linecap="round"/>`).join('')}${N.marks.map(m=>`<line x1="${m.to[0].toFixed(1)}" y1="${m.to[1].toFixed(1)}" x2="${m.at[0].toFixed(1)}" y2="${m.at[1].toFixed(1)}" stroke="var(--ink)" stroke-width=".6"/><circle cx="${m.to[0].toFixed(1)}" cy="${m.to[1].toFixed(1)}" r="1.1" fill="var(--ink)"/>${bub(m.at[0],m.at[1],m.n)}`).join('')}</g>`}
+function cordSvg(G){const {a,a2,vh,H:Hm}=G,Tr=G.tray,X=v=>(a+12+v).toFixed(1),top=G.vh+52,Y=v=>(top-v).toFixed(1),W=2*a+150,Hh=top+Hm+vh+60;
+  const pts=[[-a2,vh],[a2,vh],[a,0],[a,-Hm],[a2,-Hm-vh],[-a2,-Hm-vh],[-a,-Hm],[-a,0]].map(([x,y])=>X(x)+','+Y(y)).join(' ');
+  let tr='';if(Tr)[0,1].forEach(j=>{const f=-Hm+G.tb+.4+j*(Tr.tH+.8);tr+=`<polyline points="${X(-Tr.at)},${Y(f+Tr.tH)} ${X(-Tr.at)},${Y(f)} ${X(-1.5*G.hr)},${Y(f)}" fill="none" stroke="#a08d6a" stroke-width="1.6"/><polyline points="${X(1.5*G.hr)},${Y(f)} ${X(Tr.at)},${Y(f)} ${X(Tr.at)},${Y(f+Tr.tH)}" fill="none" stroke="#a08d6a" stroke-width="1.6"/>`;
+    [-1,1].forEach(sg=>{tr+=`<rect x="${X(sg*Tr.rr-Tr.rc)}" y="${Y(f+.8+Tr.ct)}" width="${(2*Tr.rc).toFixed(1)}" height="${Tr.ct.toFixed(1)}" rx="3" fill="#c98a45"/>`})});
+  const lab=(y,txt,tx,yl=y)=>`<polyline points="${X(tx)},${Y(y)} ${X(a+6)},${Y(y)} ${X(a+14)},${Y(yl)}" fill="none" stroke="var(--mute)" stroke-width=".5" stroke-dasharray="2 1.5"/><text x="${X(a+17)}" y="${Y(yl)}" font-size="7.5" fill="var(--ink)" dominant-baseline="central" font-family="Archivo,system-ui,sans-serif">${txt}</text>`;
+  const bot=-Hm-vh,wR=G.wR||0;
+  return `<svg viewBox="0 0 ${W.toFixed(0)} ${Hh.toFixed(0)}" role="img" aria-label="Cross-section showing the cord running through lid, both trays and base">
+<polygon points="${pts}" fill="#d4142f" fill-opacity=".12" stroke="#b3001b" stroke-width="1.4"/>${tr}
+${wR?`<rect x="${X(-wR)}" y="${Y(bot+1.6)}" width="${(2*wR).toFixed(1)}" height="1.6" fill="#a08d6a"/>`:''}
+<line x1="${X(0)}" y1="${Y(vh+40)}" x2="${X(0)}" y2="${Y(bot-12)}" stroke="#c4001f" stroke-width="1.6"/>
+<circle cx="${X(0)}" cy="${Y(vh+46)}" r="7" fill="none" stroke="#c4001f" stroke-width="2"/>
+<rect x="${X(-3.5)}" y="${Y(vh+4)}" width="7" height="4" rx="1.5" fill="#d9a93a"/>
+<circle cx="${X(0)}" cy="${Y(bot-5)}" r="3.6" fill="#d9a93a"/>
+<polygon points="${X(-2.5)},${Y(bot-10)} ${X(2.5)},${Y(bot-10)} ${X(7)},${Y(bot-40)} ${X(-7)},${Y(bot-40)}" fill="#c4001f"/>
+${lab(vh+46,'Hanging loop',7)}${lab(vh+2,'Bead and knot press the lid shut',4)}${Tr?lab(-Hm+G.tb+.4+Tr.tH+.8,'Ø5 mm holes keep both trays centred',2):''}${wR?lab(bot+.8,'Washer spreads the load',wR,bot+9):''}${lab(bot-5,'Knot under the base carries the weight',4,bot-8)}${lab(bot-28,'Tassel',5)}
+</svg>`}
+/* ---------- flat SVG ---------- */
+function svgOf(G,png,forExport){
+  const ds=p=>'M'+p.map(q=>q[0].toFixed(2)+' '+q[1].toFixed(2)).join('L')+'Z',circ=([x,y,r])=>`M${(x-r).toFixed(2)} ${y.toFixed(2)}a${r} ${r} 0 1 0 ${2*r} 0a${r} ${r} 0 1 0 ${-2*r} 0Z`;
+  const N=forExport?null:notesOf(G),pad=N?22:6,cuts=cutEdges(G).concat(G.slits||[]),holes=holesOf(G);
+  const clip=G.P.map(p=>`<path clip-rule="evenodd" d="${ds(p.poly)}${(p.holes||[]).map(circ).join('')}${(p.cutouts||[]).map(ds).join('')}"/>`).join(''),cutp=G.P.flatMap(p=>p.cutouts||[]);
+  const glue=N?G.P.filter(p=>/^(glue|bt|washer)/.test(p.id)).map(p=>`<path d="${ds(p.poly)}${(p.holes||[]).map(circ).join('')}" fill-rule="evenodd"/>`).join(''):'';
+  const css=forExport?'#e4002b':'var(--cut)',crs=forExport?'#1c6dd0':'var(--crease)';
+  return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="${-pad} ${-pad} ${G.SW+2*pad} ${G.SH+2*pad}" ${forExport?`width="${(G.SW+2*pad).toFixed(2)}mm" height="${(G.SH+2*pad).toFixed(2)}mm"`:''} role="img" aria-label="Dieline ${G.SW.toFixed(0)} by ${G.SH.toFixed(0)} mm">
+<defs><clipPath id="dl">${clip}</clipPath>${N?'<pattern id="hatch" width="2.6" height="2.6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="2.6" height="2.6" fill="#ffffff" fill-opacity=".35"/><line x1="0" y1="0" x2="0" y2="2.6" stroke="#1b7a3a" stroke-width="1.1"/></pattern>':''}</defs>
+<g id="${N?'dlmain':'dlx'}"><g id="artwork" clip-path="url(#dl)"><image href="${png}" x="0" y="0" width="${G.SW}" height="${G.SH}" preserveAspectRatio="none"/></g>${glue?`<g id="glue-area" fill="url(#hatch)">${glue}</g>`:''}
+<g id="crease" fill="none" stroke="${crs}" stroke-width=".5" stroke-dasharray="3 2">${creasesOut(G).map(c=>`<line x1="${c[0][0]}" y1="${c[0][1]}" x2="${c[1][0]}" y2="${c[1][1]}"/>`).join('')}</g>
+<g id="cut" fill="none" stroke="${css}" stroke-width=".6" stroke-linecap="round">${cuts.map(e=>`<line x1="${e[0][0].toFixed(2)}" y1="${e[0][1].toFixed(2)}" x2="${e[1][0].toFixed(2)}" y2="${e[1][1].toFixed(2)}"/>`).join('')}${holes.map(([x,y,r])=>`<circle cx="${x.toFixed(2)}" cy="${y.toFixed(2)}" r="${r}"/>`).join('')}${cutp.map(c=>`<path d="${ds(c)}"/>`).join('')}</g>
+${notesSvg(G,N)}</g>
+</svg>`}
+
+function dxfOf(G){const f=n=>n.toFixed(3),y=v=>f(G.SH-v);let o='0\nSECTION\n2\nTABLES\n0\nTABLE\n2\nLAYER\n70\n2\n0\nLAYER\n2\nCUT\n70\n0\n62\n1\n6\nCONTINUOUS\n0\nLAYER\n2\nCREASE\n70\n0\n62\n5\n6\nCONTINUOUS\n0\nENDTAB\n0\nENDSEC\n0\nSECTION\n2\nENTITIES\n';
+  const line=(a,b,l)=>{o+=`0\nLINE\n8\n${l}\n10\n${f(a[0])}\n20\n${y(a[1])}\n30\n0\n11\n${f(b[0])}\n21\n${y(b[1])}\n31\n0\n`};
+  cutEdges(G).concat(G.slits||[]).forEach(e=>line(e[0],e[1],'CUT'));G.P.flatMap(p=>p.cutouts||[]).forEach(c=>c.forEach((q,i)=>line(q,c[(i+1)%c.length],'CUT')));holesOf(G).forEach(([x,yy,r])=>{o+=`0\nCIRCLE\n8\nCUT\n10\n${f(x)}\n20\n${y(yy)}\n30\n0\n40\n${f(r)}\n`});creasesOut(G).forEach(c=>line(c[0],c[1],'CREASE'));return o+'0\nENDSEC\n0\nEOF\n'}
+
+/* ---------- 3D ---------- */
+let frees=[],mats=[],matsI=[],cookies=[],stem=null,camAuto=true,renderer,scene,camera,controls,root,groups={},G,cur=1,anim=null,ready=false;
+const stage=$('stage');
+function init3D(){
+  if(!window.THREE){$('msg').textContent='3D preview could not load. The dieline below still works.';return}
+  $('msg').hidden=true;
+  renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});renderer.setPixelRatio(Math.min(2,devicePixelRatio));renderer.outputEncoding=THREE.sRGBEncoding;
+  stage.prepend(renderer.domElement);
+  scene=new THREE.Scene();camera=new THREE.PerspectiveCamera(35,1,1,5000);
+  scene.add(new THREE.HemisphereLight(0xffffff,0x8a8070,.75));const sun=new THREE.DirectionalLight(0xffffff,.7);sun.position.set(300,500,400);scene.add(sun);
+  const fill=new THREE.DirectionalLight(0xffffff,.25);fill.position.set(-400,100,-300);scene.add(fill);
+  controls=new THREE.OrbitControls(camera,renderer.domElement);controls.enableDamping=true;
+  const ro=new ResizeObserver(()=>{const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()});ro.observe(stage);
+  ready=true;(function loop(){requestAnimationFrame(loop);controls.update();fitDepth();renderer.render(scene,camera)})();
+}
+let depthR=1000;function fitDepth(){const d=camera.position.distanceTo(controls.target),n=Math.max(.5,d-depthR),f=d+depthR;if(Math.abs(camera.near-n)>.5||Math.abs(camera.far-f)>.5){camera.near=n;camera.far=f;camera.updateProjectionMatrix()}}
+function build3D(cv,resetCam){
+  if(!ready)return;
+  if(root){scene.remove(root);root.traverse(o=>{if(o.geometry)o.geometry.dispose()})}
+  const tex=new THREE.CanvasTexture(cv);tex.encoding=THREE.sRGBEncoding;tex.anisotropy=4;
+  const mOut=new THREE.MeshStandardMaterial({map:tex,roughness:.75,side:THREE.FrontSide});
+  const mIn=new THREE.MeshStandardMaterial({color:G.tb>1?0xb8925e:0xe9e1d2,roughness:.95,side:THREE.BackSide});
+  mats=[mOut,mIn];const mOutI=new THREE.MeshStandardMaterial({map:tex,roughness:.85,side:THREE.FrontSide}),mInI=new THREE.MeshStandardMaterial({color:0xd8c9ae,roughness:.95,side:THREE.BackSide});matsI=G.kind==='lantern'?[mOutI,mInI]:[];
+  const glueM=[mOut,mIn].map(m=>{const c=m.clone();c.polygonOffset=true;c.polygonOffsetFactor=2;c.polygonOffsetUnits=4;return c});mats.push(...glueM);
+  depthR=Math.max(Math.hypot(G.SW,G.SH),Math.hypot(...G.dim))*.6+50;
+  frees=[];root=new THREE.Group();scene.add(root);groups={};const rp=G.P[0].pivot;
+  for(const p of G.P){
+    const outer=new THREE.Group(),inner=new THREE.Group(),[px,py]=p.pivot,phi=p.phi||0;outer.add(inner);
+    if(p.parent){const par=G.P.find(q=>q.id===p.parent),pp=par.phi||0,o=p.off||[0,0,0],dx=px-par.pivot[0],dy=-(py-par.pivot[1]);
+      outer.position.set(dx*Math.cos(pp)+dy*Math.sin(pp)+o[0],-dx*Math.sin(pp)+dy*Math.cos(pp)+o[1],o[2]);outer.rotation.z=phi-pp;groups[p.parent].add(outer)}
+    else{outer.position.set(px-rp[0],-(py-rp[1]),0);outer.rotation.z=phi;root.add(outer)}
+    const cs=Math.cos(phi),sn=Math.sin(phi);
+    const sh=new THREE.Shape(p.poly.map(q=>{const X=q[0]-px,Y=-(q[1]-py);return new THREE.Vector2(X*cs+Y*sn,-X*sn+Y*cs)}));
+    if(p.cutouts)p.cutouts.forEach(c=>sh.holes.push(new THREE.Path(c.map(q=>{const X=q[0]-px,Y=-(q[1]-py);return new THREE.Vector2(X*cs+Y*sn,-X*sn+Y*cs)}))));
+    if(p.holes)p.holes.forEach(([hx,hy,r])=>{const X=hx-px,Y=-(hy-py),pa=new THREE.Path();pa.absarc(X*cs+Y*sn,-X*sn+Y*cs,r,0,Math.PI*2,true);sh.holes.push(pa)});
+    const geo=new THREE.ShapeGeometry(sh),pos=geo.attributes.position,uv=geo.attributes.uv;
+    for(let i=0;i<pos.count;i++){const x=pos.getX(i),y=pos.getY(i),X=x*cs-y*sn,Y=x*sn+y*cs;uv.setXY(i,(X+px)/G.SW,1-(py-Y)/G.SH)}
+    const ins=p.insert!==undefined,back=p.glue||/^(glue|lglue|ftab)/.test(p.id);inner.add(new THREE.Mesh(geo,back?glueM[0]:ins?mOutI:mOut),new THREE.Mesh(geo,back?glueM[1]:ins?mInI:mIn));
+    groups[p.id]=inner;inner.userData=p;
+    if(p.free){outer.userData={flat:outer.position.clone(),to:new THREE.Vector3(...p.free.pos),q1:new THREE.Quaternion().setFromEuler(new THREE.Euler(...p.free.rot)),p};frees.push(outer)}
+  }
+  setXray();
+  cookies=[];for(const p of G.P){if(!p.cookies)continue;const C=p.cookies,mat=new THREE.MeshStandardMaterial({color:0xc98a45,roughness:.9}),chip=new THREE.MeshStandardMaterial({color:0x4a2a14,roughness:.8}),gg=new THREE.CylinderGeometry(C.rc,C.rc*.96,C.ct,28),cg=new THREE.SphereGeometry(C.rc*.09,8,6);gg.rotateX(Math.PI/2);
+    for(let i=0;i<C.n;i++){const an=i*2*Math.PI/C.n+Math.PI/C.n,m=new THREE.Mesh(gg,mat);m.position.set(C.rr*Math.cos(an),C.rr*Math.sin(an),C.ct/2+.3);
+      [[.3,.2],[-.35,.25],[.05,-.4],[-.2,-.1],[.45,-.2]].forEach(([u,v])=>{const ch=new THREE.Mesh(cg,chip);ch.position.set(u*C.rc,v*C.rc,C.ct/2);m.add(ch)});groups[p.id].add(m);cookies.push(m)}}
+  stem=null;if(G.stem){const S=G.stem,sg=new THREE.CylinderGeometry(S.r*.7,S.r,S.len,10);sg.translate(0,S.len/2,0);stem=new THREE.Mesh(sg,new THREE.MeshStandardMaterial({color:0x4f6b2b,roughness:.9}));stem.position.set(S.x,S.y-S.len*.12,S.z);stem.rotation.z=-.18;root.add(stem)}
+  if(G.deco){const D=G.deco,goldM=new THREE.MeshStandardMaterial({color:0xd9a93a,roughness:.35,metalness:.6}),redM=new THREE.MeshStandardMaterial({color:0xc4001f,roughness:.8});
+    const top=new THREE.Group(),bot=new THREE.Group();top.position.set(...D.top);bot.position.set(...D.bot);
+    const knob=new THREE.Mesh(new THREE.CylinderGeometry(D.r*1.3,D.r*1.5,4,20),goldM);knob.position.y=2;top.add(knob);
+    const cord=new THREE.Mesh(new THREE.CylinderGeometry(.9,.9,26,8),redM);cord.position.y=17;top.add(cord);
+    const ring=new THREE.Mesh(new THREE.TorusGeometry(9,1.4,10,32),redM);ring.position.y=38;top.add(ring);
+    const k2=knob.clone();k2.position.y=-2;bot.add(k2);const c2=new THREE.Mesh(new THREE.CylinderGeometry(.9,.9,8,8),redM);c2.position.y=-8;bot.add(c2);
+    const bead=new THREE.Mesh(new THREE.SphereGeometry(D.r*.9,16,12),goldM);bead.position.y=-13;bot.add(bead);
+    const tas=new THREE.Mesh(new THREE.CylinderGeometry(D.r*.55,D.r*1.5,34,24,1,true),new THREE.MeshStandardMaterial({color:0xc4001f,roughness:.9,side:THREE.DoubleSide}));tas.position.y=-13-D.r*.6-17;bot.add(tas);
+    if(D.cord){const cd=new THREE.Mesh(new THREE.CylinderGeometry(.9,.9,D.cord,8),redM);cd.position.y=-D.cord/2;top.add(cd)}
+    root.add(top,bot);stem=[top,bot]}
+  if(resetCam){const D=Math.max(G.SW,G.SH);camera.position.set(D*.55,D*.5,D*1.25);controls.target.set(0,0,0)}
+  camAuto=!!resetCam;setFold(cur,!resetCam);camAuto=false;
+}
+const ease=x=>x<.5?2*x*x:1-(-2*x+2)**2/2,lerp=(a,b,t)=>a+(b-a)*t;
+const clamp=x=>Math.min(1,Math.max(0,x)),wt=(u,w)=>w?clamp((u-w[0])/(w[1]-w[0])):u;
+function setFold(p,silent){
+  cur=p;$('prog').value=Math.round(p*1000);const n=G?G.steps.length:4;
+  [...$('steps').children].forEach((li,i)=>li.classList.toggle('on',p*n>i&&p*n<=i+1||(i===0&&p===0)));
+  if(!ready||!root)return;
+  for(const id in groups){const u=groups[id].userData;if(!u.parent)continue;const a=ease(wt(clamp(p*n-u.st),u.win))*(u.ang||Math.PI/2)*u.dir;groups[id].rotation.set(u.ax==='x'?a:0,u.ax==='y'?a:0,0)}
+  for(const o of frees){const d=o.userData,f=d.p.free,t=ease(wt(clamp(p*n-f.st),f.win));const t1=ease(clamp(t/.6)),t2=ease(clamp((t-.6)/.4)),top=d.to.y+G.clear;o.position.lerpVectors(d.flat,d.to,t1);o.position.y=t<.6?lerp(d.flat.y,top,t1):lerp(top,d.to.y,t2);o.quaternion.set(0,0,0,1).slerp(d.q1,t1)}
+  const e=ease(Math.min(1,p*n));
+  root.position.set(-lerp(G.fl[0],G.fc[0],e),-lerp(G.fl[1],G.fc[1],e),-lerp(G.fl[2],G.fc[2],e));
+  if(stem){const v=ease(clamp(p*n-(n-1)));[].concat(stem).forEach(o=>o.scale.set(v||1e-3,v||1e-3,v||1e-3))}
+  cookies.forEach(m=>m.visible=p*n-2>.3&&!hideCookies);onFold(p)
+  if(!silent||camAuto){const D=lerp(Math.max(G.SW,G.SH*1.6)*2,Math.hypot(...G.dim)*2.6,ease(Math.min(1,p*1.3)));camera.position.sub(controls.target).setLength(D).add(controls.target)}
+}
+function setXray(){const on=$('xray').checked;mats.forEach(m=>{m.transparent=on;m.opacity=on?.28:1;m.depthWrite=!on;m.needsUpdate=true});matsI.forEach(m=>{m.transparent=on;m.opacity=on?.55:1;m.needsUpdate=true})}
+$('xray').onchange=setXray;
+$('prog').oninput=e=>{stopAnim();setFold(e.target.value/1000)};
+function stopAnim(){if(anim){cancelAnimationFrame(anim);anim=null}}
+$('play').onclick=()=>{stopAnim();const from=cur>=.999?0:cur,t0=performance.now();
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches){setFold(1);return}
+  const dur=1300*G.steps.length,step=now=>{const p=Math.min(1,from+(now-t0)/dur);setFold(p);if(p<1)anim=requestAnimationFrame(step);else anim=null};anim=requestAnimationFrame(step)};
+
+/* ---------- wiring ---------- */
+let svgExport='';
+function rebuild(resetCam){
+  const c=+$('clr').value||0,num=id=>Math.min(400,Math.max(15,+$(id).value||15));
+  const L=num('L')+2*c,W=num('W')+2*c,H=num('H')+2*c;
+  const sty=$('style').value,pk=sty==='pumpkin',ln=sty==='lantern';const sup=$('sup').checked,tb=+$('mat').value;const pc=$('pcut').checked;G=sty==='custom'?geomCustom(L,W,H,sup,tb,$('pcut').checked,customSpec||{}):pk?geomPumpkin(L,W,H,sup,8,tb,pc):ln?geomLantern(L,W,H,sup,8,tb,pc):geom(L+tb,W+tb,H+tb,sup,pc);G.tb=tb;const th=THEMES[$('theme').value];
+  $('steps').innerHTML=G.steps.map((t,i)=>`<li>${i+1}. ${t}</li>`).join('');
+  const cv=(sty==='custom'?paintCustom:pk?paintPumpkin:ln?paintLantern:paint)(G,th,$('brand').value||' ',$('prod').value||' '),png=cv.toDataURL('image/png');
+  $('svgbox').innerHTML=svgOf(G,png,false);svgExport=svgOf(G,png,true);
+  {const wall=G.P.filter(p=>/^p\d/.test(p.id)),cut=wall.reduce((t,p)=>t+(p.cutouts||[]).reduce((u,c)=>u+area(c),0),0);G.cutPct=cut?(cut/wall.reduce((t,p)=>t+area(p.poly),0)*100).toFixed(1):0}
+  const NO=notesOf(G);$('lgGlue').hidden=$('lgHole').hidden=!NO;
+  $('asm').className=NO?'asm':'';
+  $('asm').innerHTML=NO?`<h3>How it goes together</h3><ol class="keys">${[
+    [1,'Glue flap (糊口)','glued inside wall 8 at the factory to close the ring.'],
+    [2,'Glue tabs (粘片), 5 of them','fold up and glue inside the lower panels to lock the base.'],
+    [3,'Tuck flap (插舌) with lock tab (卡舌)','folds down inside the front top panel.'],
+    [4,'Lock slot (卡槽)','the lock tab pushes through this slit in the front fold, so the lid stays shut.'],
+    [5,'Cord holes (穿绳孔), Ø5 mm','in the lid, both trays, the washer and the base, all on one centre line.'],
+    [6,'Washer (垫片)','glued inside the base around the hole, so the knot cannot tear through.'],
+    [7,'Tray walls','fold up 90°. Cookie spots are printed on each tray floor.'],
+    [8,'Paper-cut windows (剪纸窗花)',`on the 4 plain panels only, so the 4 printed panels stay solid. They remove ${G.cutPct}% of the wall and show the cookies inside. Every cut stays 8 mm from a fold, and the tray walls stand right behind them.`]].filter(k=>(k[0]!==6||G.wR)&&(k[0]!==8||G.cutPct)).map(([n,t,d])=>`<li><span class="nb">${n}</span><span><b>${t}</b>: ${d}</span></li>`).join('')}</ol>
+    <p class="note">Cord: about ${Math.round((G.H+2*G.vh+120)/10)*10} mm of 3 mm cord. Thread it down through every hole, knot it under the base, then add the tassel. Pulled tight, it clamps the lid shut, keeps both trays centred, and takes the hanging weight to the base instead of the glue seams. Wrap the cookies individually: the cord runs between them.</p>
+    <h3>Details</h3><div class="details">${NO.det.map(d=>`<div class="dcard"><svg viewBox="${d.vb.map(v=>v.toFixed(1)).join(' ')}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${d.title}"><use href="#dlmain"/></svg><b>${d.n.map(n=>`<span class="nb">${n}</span>`).join(' ')} ${d.title}</b><span>${d.text}</span></div>`).join('')}
+    <div class="dcard wide">${cordSvg(G)}<b>Cord path, cross-section</b><span>Loop, bead, lid, tray 2, tray 1, washer, base, knot, tassel.</span></div></div>`:'';
+  const board=G.P.reduce((s,p)=>s+area(p.poly)-(p.cutouts||[]).reduce((t,c)=>t+area(c),0),0)/100,rectA=G.SW*G.SH/100;
+  const fits=[['A4',297,210],['A3',420,297],['SRA3',450,320],['B2',707,500]].find(([,a,b])=>Math.max(G.SW,G.SH)<=a-10&&Math.min(G.SW,G.SH)<=b-10);
+  $('sheettitle').textContent=`Dieline, ${G.SW.toFixed(0)} × ${G.SH.toFixed(0)} mm`;
+  $('stats').innerHTML=[[G.size,G.sizeL],[fits?fits[0]:'Larger than B2','smallest sheet it fits, 5 mm margin'],[board.toFixed(0)+' cm²','board used'],[(100-board/rectA*100).toFixed(0)+'%','offcut within its rectangle'],[G.tb+' mm','board thickness allowed for'],[String(cutEdges(G).length),'cut segments'],[String(G.creases.length),'crease lines']].slice(0,6).map(([b,s])=>`<div class="stat"><b>${b}</b><span>${s}</span></div>`).join('');
+  build3D(cv,resetCam);window.__afterBuild&&window.__afterBuild();
+}
+$('style').addEventListener('input',()=>{const v=$('style').value,t=$('theme'),pr=$('prod');
+  if(v==='lantern'&&t.value==='halloween')t.value='cny';if(v==='pumpkin'&&t.value==='cny')t.value='halloween';
+  if(v==='lantern'&&pr.value==='Spooky cookies, 12 pcs')pr.value='Lucky cookies, 12 pcs';if(v==='pumpkin'&&pr.value==='Lucky cookies, 12 pcs')pr.value='Spooky cookies, 12 pcs'});
+['L','W','H','clr','style','sup','mat','pcut'].forEach(id=>$(id).addEventListener('input',()=>rebuild(true)));
+['theme','brand','prod'].forEach(id=>$(id).addEventListener('input',()=>rebuild(false)));
+$('f').onsubmit=e=>e.preventDefault();
+
+window.__app={get G(){return G},get svg(){return svgExport},dxfOf,setFold,get cur(){return cur},get scene(){return scene},get root(){return root},get cookies(){return cookies},get ready(){return ready},get camera(){return camera},get renderer(){return renderer},get controls(){return controls},rebuild};
+/* ===== custom shapes from the AI: N-sided body + cone / petal / low top + optional fins, all on one sheet ===== */
+let customSpec=null;
+function geomCustom(L,W,H,sup,tb=0,pcut=false,S={}){
+  const N=Math.round(Math.min(12,Math.max(3,+S.sides||6)));
+  const a0=Math.hypot(L,W)/2,PH=H,lh=Math.min(PH*.25,20);
+  let a=a0+tb/2+(sup?tb+.5:0);
+  H=Math.max(H,Math.min(3.2,Math.max(.4,+S.body_height_ratio||1))*2*a);const Hp=H;H+=2*tb;if(sup)H+=lh+tb;
+  const s=2*a*Math.tan(Math.PI/N),R=a/Math.cos(Math.PI/N),g=Math.min(12,s*.3),top=['cone','petal','low'].includes(S.top)?S.top:'cone';
+  const hc=top==='petal'?a*.57:top==='low'?a*.22:Math.min(3,Math.max(.25,+S.top_height_ratio||1))*2*a;
+  const l=Math.hypot(a,hc),th=Math.asin(a/l),bul=top==='petal'?.07:.025;
+  const T=l, B=T+H, x0=g, P=[], creases=[];
+  const petal=x=>{const xm=x+s/2,pts=[[x,T]],seg=(A,Bp)=>{const dx=Bp[0]-A[0],dy=Bp[1]-A[1],n=Math.hypot(dx,dy);for(let i=1;i<=12;i++){const t=i/12,b=Math.sin(Math.PI*t)*s*bul;pts.push([A[0]+dx*t+dy/n*b,A[1]+dy*t-dx/n*b])}};seg([x,T],[xm,T-l]);seg([xm,T-l],[x+s,T]);pts[pts.length-1]=[x+s,T];return pts};
+  for(let i=0;i<N;i++){const x=x0+i*s;
+    P.push({id:'p'+i,poly:[[x,T],[x+s,T],[x+s,B],[x,B]],pivot:[x,T],parent:i?'p'+(i-1):null,ax:'y',dir:1,ang:2*Math.PI/N,st:0});
+    P.push({id:'pt'+i,poly:petal(x),pivot:[x,T],parent:'p'+i,ax:'x',dir:-1,ang:th,st:3,win:i%2?[.45,1]:[0,.55]});
+    creases.push([[x,T],[x,B]],[[x,T],[x+s,T]]);}
+  const greetW=[...new Set([Math.round(N/4),Math.round(3*N/4)])].filter(i=>i>0&&i<N),brandW=Math.floor(N/2);
+  if(pcut)for(let i=1;i<N;i+=2){if(greetW.includes(i)||i===brandW)continue;const p=P.find(q=>q.id==='p'+i),c=paperCut(x0+i*s+s/2,T+H/2,s,H);if(c.length)p.cutouts=c}
+  P.push({id:'glue',poly:[[x0,T],[x0,B],[0,B-g*.6],[0,T+g*.6]],pivot:[x0,T],parent:'p0',ax:'y',dir:-1,ang:2*Math.PI/N,st:0,off:[.5,0,-.5]});
+  const bi=Math.min(N-1,Math.max(0,Math.ceil((a-s/2-x0)/s))),xb=x0+bi*s,cx=xb+s/2,cy=B+a,poly=[];for(let k=0;k<N;k++){const an=-Math.PI/2-Math.PI/N+k*2*Math.PI/N;poly.push([cx+R*Math.cos(an),cy+R*Math.sin(an)])}
+  P.push({id:'base',poly,pivot:[xb,B],parent:'p'+bi,ax:'x',dir:1,st:1,off:[0,.8,0]});creases.push([[xb,B],[xb+s,B]]);
+  let SW=g+N*s,SH=Math.max(B+a+R,B+2*a);
+  // fins: separate pieces with a glue tab, glued on body corners; their tips reach below the base so the box stands on them
+  const nf=[0,3,4,6].includes(+S.fins)?+S.fins:0,ext=Hp*.12;let finH=0;
+  if(nf){const fe=Math.min(H*.45,Math.max(25,H*Math.min(.6,Math.max(.2,+S.fin_size||.35)))),fs=Math.max(18,a*Math.min(1.2,Math.max(.4,(+S.fin_size||.35)*2))),tw=Math.min(12,fe*.2),gap=6;
+    let ox=Math.max(...poly.map(q=>q[0]))+gap,oy=B+gap;if(ox+nf*(tw+fs+gap)>SW){ox=gap;oy=SH+gap}
+    for(let j=0;j<nf;j++){const x=ox+j*(tw+fs+gap)+tw,y=oy,ci=Math.round(j*N/nf)%N,tc=(ci+.5)*2*Math.PI/N,
+        pos=[s/2+R*Math.sin(tc),-H+fe,-a+R*Math.cos(tc)];
+      P.push({id:'fin'+j,poly:[[x,y],[x+fs*.85,y+fe*.5],[x+fs,y+fe+ext],[x+fs*.55,y+fe+ext],[x,y+fe]],pivot:[x,y],free:{pos,rot:[0,tc-Math.PI/2,0],st:4,win:[0,1]},fin:true});
+      P.push({id:'ftab'+j,poly:[[x,y],[x,y+fe],[x-tw,y+fe-tw*.6],[x-tw,y+tw*.6]],pivot:[x,y],parent:'fin'+j,ax:'y',dir:-1,ang:Math.PI/2-Math.PI/N,st:4,win:[0,.4],glue:true});
+      creases.push([[x,y],[x,y+fe]])}
+    finH=fe+ext;SW=Math.max(SW,ox+nf*(tw+fs+gap));SH=Math.max(SH,oy+fe+ext+2)}
+  const shape=`${N}-sided body, ${top==='cone'?'cone':top==='petal'?'petal':'low pyramid'} top${nf?`, ${nf} fins`:''}`;
+  const G={clear:l*1.05+ext,kind:'custom',N,a,s,l,th,g,T,B,SW,SH,P,creases,H,x0,fc:[s/2,(hc-H-ext)/2,-a],dim:[2*R+(nf?2*a:0),2*R,H+hc+ext],packY:SH-2,
+    steps:[`Fold the ${N} walls, glue the seam`,'Fold the base up','Drop in the cradle and wall liner',top==='cone'?'Close the cone, petal by petal':'Close the top petals',nf?`Glue on the ${nf} fins`:'Done'],
+    tb,a0,greetW,brandW,top,shape,size:`${(2*a0).toFixed(0)} × ${Hp.toFixed(0)}`,sizeL:`${shape}; free space across × tall, mm (fits ${L.toFixed(0)}×${W.toFixed(0)} footprint)`};
+  if(!nf)G.steps.pop();
+  const aL=a0+(sup?.5+tb/2:0),ac=a-tb/2-.5,Rc=ac/Math.cos(Math.PI/N),plat=[],sl=2*aL*Math.tan(Math.PI/N);for(let k=0;k<N;k++){const an=-Math.PI/2-Math.PI/N+k*2*Math.PI/N;plat.push([Rc*Math.cos(an),Rc*Math.sin(an)])}
+  return finish(G,sup,{plat,legH:lh,floor:[s/2,-H,-a],liner:{N,sl,h:H-lh-1-tb,pos:[s/2-sl/2,-H+lh+tb+(H-lh-1-tb)+.3,-(a-aL)]}});
+}
+function paintCustom(G,th,brand,prod){
+  const k=Math.min(2048/G.SW,2048/G.SH,8),cv=document.createElement('canvas');cv.width=Math.round(G.SW*k);cv.height=Math.round(G.SH*k);
+  const c=cv.getContext('2d');c.scale(k,k);const lt=th.bg2,dk=th.bg,{s,T,B,H,x0,N}=G;
+  const path=p=>{c.beginPath();p.poly.forEach((q,i)=>i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]));c.closePath()};
+  for(const p of G.P){if(p.insert!==undefined)continue;path(p);
+    if(p.id==='glue'||p.glue){c.fillStyle='#d9cdb8';c.fill();continue}
+    const xs=p.poly.map(q=>q[0]),xa=Math.min(...xs),xb=Math.max(...xs),gr=c.createLinearGradient(xa,0,xb,0);
+    if(p.fin){gr.addColorStop(0,th.gold);gr.addColorStop(1,dk);c.fillStyle=gr;c.fill();c.save();path(p);c.clip();c.strokeStyle=th.ink;c.globalAlpha=.5;c.lineWidth=1.2;c.stroke();c.restore();continue}
+    if(p.id.startsWith('pt')&&G.top==='cone'){const i=+p.id.slice(2);gr.addColorStop(0,i%2?th.gold:lt);gr.addColorStop(.5,i%2?'#ffffff':th.gold);gr.addColorStop(1,i%2?th.gold:lt);c.fillStyle=gr;c.fill();continue}
+    if(p.id==='base'){c.fillStyle=dk;c.fill();continue}
+    gr.addColorStop(0,dk);gr.addColorStop(.5,lt);gr.addColorStop(1,dk);c.fillStyle=gr;c.fill();
+    if(/^p\d/.test(p.id)){c.save();path(p);c.clip();c.globalAlpha=.18;const unit=Math.max(8,s/3);for(let y=T+unit/2;y<B;y+=unit*1.2)motif(c,th,p.pivot[0]+s/2+((y/unit|0)%2?-s/4:s/4),y,unit*.32,0);c.globalAlpha=1;
+      c.fillStyle=th.gold;c.fillRect(p.pivot[0],T,s,Math.max(1.5,H*.012));c.fillRect(p.pivot[0],B-Math.max(1.5,H*.012),s,Math.max(1.5,H*.012));c.restore()}
+  }
+  cutOutline(c,G,th.gold);
+  const cx=x0+s/2,er=Math.min(s*.42,H*.3);emblem(c,th,cx,T+H*.38,er);
+  text(c,brand,cx,T+H*.38+er*1.25,s*.9,Math.min(s*.13,H*.08),th.ink,800);
+  const side=(i,str,col,sz)=>{const x=x0+i*s+s/2;c.save();c.translate(x,T+H/2);c.rotate(-Math.PI/2);text(c,str,0,0,H*.85,sz,col,800);c.restore()};
+  G.greetW.forEach(i=>{if(i!==G.brandW)side(i,th.greet,th.gold,s*.2)});
+  if(G.brandW>0){const xb=x0+G.brandW*s+s/2;c.save();c.translate(xb,T+H/2);c.rotate(-Math.PI/2);text(c,brand,0,-s*.12,H*.85,s*.18,th.ink,800);text(c,prod,0,s*.16,H*.85,s*.1,th.ink,400);c.restore()}
+  paintInserts(c,G);return cv;
+}
+/* themed paper-cut windows: a column of AI-chosen shapes; 8 mm from every fold, at least 4 mm of board between cuts */
+const WIN_SHAPES=['star','circle','gear','diamond','hexagon','heart','crescent','leaf','triangle','bolt','rocket','blossom'];
+function shapePoly(kind,r){const P=[],ring=(n,f)=>{for(let i=0;i<n;i++){const t=i/n*2*Math.PI-Math.PI/2;P.push([f(t,i)*Math.cos(t),f(t,i)*Math.sin(t)])}return P};
+  switch(kind){
+    case 'star':return ring(10,(t,i)=>i%2?r*.45:r);
+    case 'gear':return ring(48,(t,i)=>(i%4<2)?r:r*.78);
+    case 'diamond':return [[0,-r],[r*.65,0],[0,r],[-r*.65,0]];
+    case 'hexagon':return ring(6,()=>r);
+    case 'triangle':return [[0,-r],[r*.87,r*.5],[-r*.87,r*.5]];
+    case 'heart':for(let i=0;i<48;i++){const t=i/48*2*Math.PI,x=16*Math.sin(t)**3,y=13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t);P.push([x*r/17,-y*r/17+r*.1])}return P;
+    case 'crescent':{for(let i=0;i<=24;i++){const t=-Math.PI*.8+i/24*Math.PI*1.6;P.push([-r*Math.cos(t)+r*.1,r*Math.sin(t)])}const ax=P[P.length-1],bx=P[0];for(let i=1;i<24;i++){const t=Math.PI*.8-i/24*Math.PI*1.6;P.push([-r*.72*Math.cos(t)+r*.42,r*.86*Math.sin(t)])}return P}
+    case 'leaf':for(let i=0;i<=16;i++){const u=-1+2*i/16;P.push([r*.42*Math.cos(Math.PI*u/2),u*r])}for(let i=15;i>0;i--){const u=-1+2*i/16;P.push([-r*.42*Math.cos(Math.PI*u/2),u*r])}return P;
+    case 'bolt':return [[r*.15,-r],[-r*.5,r*.1],[-r*.02,r*.1],[-r*.2,r],[r*.5,-r*.15],[r*.05,-r*.15],[r*.3,-r]].map(([x,y])=>[x,y]);
+    case 'rocket':return [[0,-r],[r*.3,-r*.55],[r*.3,r*.35],[r*.55,r*.75],[r*.55,r],[r*.2,r*.7],[-r*.2,r*.7],[-r*.55,r],[-r*.55,r*.75],[-r*.3,r*.35],[-r*.3,-r*.55]];
+    case 'blossom':return ring(60,t=>r*(.58+.42*Math.abs(Math.cos(2.5*(t+Math.PI/2)))));
+    default:return ring(40,()=>r);}}
+function themedCut(list,cx,cy,w,h){const iw=w-16,ih=h-16,gap=5;if(iw<10||ih<10)return [];
+  const d=Math.min(iw,ih,Math.max(10,iw*.8)),n=Math.max(1,Math.min(5,Math.floor((ih+gap)/(d+gap))));if(d<10)return [];
+  const out=[],y0=cy-(n*d+(n-1)*gap)/2+d/2;
+  for(let i=0;i<n;i++){const k=list[i%list.length],sz=(i%2&&list.length>1)?d*.8:d;out.push(shapePoly(k,sz/2).map(([x,y])=>[cx+x,y0+i*(d+gap)+y]))}
+  return out}
+
+/* ===== site additions: downloads, Hi3D product model, Hi3D showcase ===== */
+let hideCookies=false;
+const P3={raw:null,obj:null,shown:false};
+function onFold(p){if(P3.obj)P3.obj.visible=$('prodshow').checked&&p>.5}
+window.__afterBuild=()=>fitProduct();
+function say(id,t){$(id).textContent=t}
+function dl(name,data,type){const b=data instanceof Blob?data:new Blob([data],{type});const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000)}
+function fname(ext){const slug=($('brand').value||'box').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'box';return `${slug}-${G.kind}-${$('theme').value}-${G.SW.toFixed(0)}x${G.SH.toFixed(0)}mm.${ext}`}
+const loadJS=src=>new Promise((ok,no)=>{if(document.querySelector(`script[src="${src}"]`))return ok();const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(new Error('load '+src));document.head.appendChild(s)});
+$('dlsvg').onclick=()=>{dl(fname('svg'),svgExport,'image/svg+xml');say('copymsg','SVG saved at true size in mm: open it in Illustrator or Inkscape.')};
+$('dldxf').onclick=()=>{dl(fname('dxf'),dxfOf(G),'application/dxf');say('copymsg','DXF saved: CUT and CREASE layers in mm, for the cutting table.')};
+$('dlpng').onclick=()=>{if(!ready){say('copymsg','3D preview is not available on this device.');return}renderer.render(scene,camera);renderer.domElement.toBlob(b=>{dl(fname('png').replace('.png','-3d.png'),b);say('copymsg','3D picture saved.')},'image/png')};
+$('dlpdf').onclick=async()=>{const btn=$('dlpdf');btn.disabled=true;say('copymsg','Making the PDF…');
+  try{await loadJS('vendor/jspdf.umd.min.js');await loadJS('vendor/svg2pdf.umd.min.js');
+    const el=new DOMParser().parseFromString(svgExport,'image/svg+xml').documentElement,vb=el.getAttribute('viewBox').split(/\s+/).map(Number),w=vb[2],h=vb[3];
+    const doc=new window.jspdf.jsPDF({unit:'mm',format:[w,h],orientation:w>h?'landscape':'portrait',compress:true});
+    const host=document.createElement('div');host.style.cssText='position:absolute;left:-9999px;top:0;width:10px;height:10px;overflow:hidden';host.appendChild(el);document.body.appendChild(host);
+    try{await doc.svg(el,{x:0,y:0,width:w,height:h})}finally{host.remove()}
+    doc.setProperties({title:'Dieline '+fname(''),creator:'BoxFold AI'});dl(fname('pdf'),doc.output('blob'));say('copymsg',`PDF saved, ${w.toFixed(0)} × ${h.toFixed(0)} mm page at 100%. Print with no scaling.`)}
+  catch(e){console.error(e);say('copymsg','PDF could not be made here. Use the SVG instead.')}
+  btn.disabled=false};
+
+/* ---- product model inside the box ---- */
+function fitProduct(){
+  if(!P3.raw||!scene)return;
+  if(P3.obj)scene.remove(P3.obj);
+  const num=id=>Math.min(400,Math.max(15,+$(id).value||15)),L=num('L'),W=num('W'),H=num('H');
+  const box=new THREE.Box3().setFromObject(P3.raw),size=box.getSize(new THREE.Vector3()),c=box.getCenter(new THREE.Vector3());
+  const s=Math.min(L/size.x,H/size.y,W/size.z);
+  const inner=new THREE.Group();inner.add(P3.raw);P3.raw.position.set(-c.x,-c.y,-c.z);inner.scale.setScalar(s);
+  const g=new THREE.Group();g.add(inner);scene.add(g);P3.obj=g;
+  hideCookies=true;cookies.forEach(m=>m.visible=false);
+  onFold(cur);
+}
+function useModel(gltf,label){
+  const m=gltf.scene;m.traverse(o=>{if(o.isMesh){o.renderOrder=-1;if(o.material){o.material.side=THREE.DoubleSide}}});
+  P3.raw=m;$('prodlbl').hidden=false;$('prodshow').checked=true;
+  if(cur<.999){setFold(1)}
+  if(!$('xray').checked){$('xray').checked=true;setXray()}
+  fitProduct();say('h3msg',label);
+}
+$('prodshow').onchange=()=>{onFold(cur);if($('prodshow').checked&&!$('xray').checked){$('xray').checked=true;setXray()}};
+function loadGLB(url,label){return new Promise((ok,no)=>{if(!THREE.GLTFLoader){no(new Error('no loader'));return}new THREE.GLTFLoader().load(url,g=>{useModel(g,label);ok()},undefined,no)})}
+
+/* ---- Hi3D: photo to 3D ---- */
+let photo=null;
+$('photo').onchange=()=>{const f=$('photo').files[0];if(!f)return;photo=f;const t=$('thumb');t.src=URL.createObjectURL(f);t.hidden=false;$('make3d').disabled=false;say('h3msg','Photo ready. Plain background, product filling the frame works best.')};
+async function shrink(file,max=1024){const bmp=await createImageBitmap(file);const k=Math.min(1,max/Math.max(bmp.width,bmp.height)),c=document.createElement('canvas');c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(bmp,0,0,c.width,c.height);return new Promise(r=>c.toBlob(r,'image/jpeg',.9))}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+$('make3d').onclick=async()=>{if(!photo)return;const btn=$('make3d');btn.disabled=true;
+  try{say('h3msg','Sending your photo to Hi3D…');const body=await shrink(photo);
+    let r=await fetch('/api/hi3d',{method:'POST',headers:{'content-type':'image/jpeg'},body});let j=await r.json().catch(()=>({}));
+    if(r.status===501){say('h3msg','Live Hi3D is not switched on for this site yet.'+($('sample3d').hidden?'':' Try the sample model instead.'));btn.disabled=false;return}
+    if(!r.ok)throw new Error(j.error||('HTTP '+r.status));
+    const id=j.id,t0=Date.now();
+    for(;;){await sleep(4000);const el=Math.round((Date.now()-t0)/1000);
+      r=await fetch('/api/hi3d?id='+encodeURIComponent(id));j=await r.json().catch(()=>({}));
+      if(!r.ok)throw new Error(j.error||('HTTP '+r.status));
+      if(j.state==='success'){say('h3msg','Model ready, loading it into the box…');await loadGLB('/api/hi3d?id='+encodeURIComponent(id)+'&file=glb',`Hi3D model ready after ${Math.floor(el/60)}:${String(el%60).padStart(2,'0')}, scaled to your size and placed inside the box.`);break}
+      if(j.state==='failed')throw new Error('Hi3D could not model this photo. Try a clearer photo on a plain background.');
+      say('h3msg',`Hi3D is modelling your product (${j.state||'queued'}), ${Math.floor(el/60)}:${String(el%60).padStart(2,'0')}. This usually takes a few minutes.`);
+      if(el>900)throw new Error('Hi3D is taking too long. Please try again later.')}
+  }catch(e){console.error(e);say('h3msg',e.message||'Something went wrong.')}
+  btn.disabled=false};
+fetch('models/product-sample.glb',{method:'HEAD'}).then(r=>{if(r.ok&&/model|octet/.test(r.headers.get('content-type')||''))$('sample3d').hidden=false}).catch(()=>{});
+$('sample3d').onclick=()=>{say('h3msg','Loading the sample Hi3D model…');loadGLB('models/product-sample.glb','Sample product made with Hi3D, scaled to your size and placed inside the box.').catch(()=>say('h3msg','Sample model could not load.'))};
+
 /* ---- Hi3D showcase viewer ---- */
 (function(){const host=$('h3view');if(!host)return;let started=false;
   const start=()=>{if(started||!window.THREE||!THREE.GLTFLoader)return;started=true;
@@ -258,7 +999,85 @@ const $=id=>document.getElementById(id);
   new IntersectionObserver((es,o)=>{if(es[0].isIntersecting){o.disconnect();start()}},{rootMargin:'300px'}).observe(host);
 })();
 
+/* ---- AI design from the merchant's own words ---- */
+const EXAMPLES=[
+  ['Raya kuih','Hari Raya kuih raya box, emerald green with gold songket lines and ketupat'],
+  ['Mid-Autumn','Mid-Autumn mooncake gift, midnight blue sky, full moon and jade rabbits'],
+  ['Deepavali','Deepavali murukku box, magenta and marigold with a kolam dot pattern'],
+  ['Gawai','Hari Gawai rice cookie box, earthy red and paddy gold, hornbill'],
+  ['Minimal','Minimal matcha cookie box, sage green and cream, small leaf motif']];
+EXAMPLES.forEach(([t,p])=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.title=p;b.onclick=()=>{$('dprompt').value=p;makeDesign()};$('dchips').appendChild(b)});
+const designCache=new Map();
+function svgImg(s,px){return new Promise(ok=>{if(!s)return ok(null);
+  try{const d=new DOMParser().parseFromString(s,'image/svg+xml'),el=d.documentElement;if(el.nodeName!=='svg'||d.querySelector('parsererror'))return ok(null);
+    if(!el.getAttribute('viewBox'))el.setAttribute('viewBox','0 0 100 100');el.setAttribute('width',px);el.setAttribute('height',px);
+    const im=new Image();im.onerror=()=>ok(null);
+    im.onload=()=>{try{const c=document.createElement('canvas');c.width=c.height=px;const x=c.getContext('2d');x.drawImage(im,0,0,px,px);x.getImageData(0,0,1,1);ok(c)}catch(e){ok(null)}};
+    im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(el))}catch(e){ok(null)}})}
+let lastAI=null;
+async function applyDesign(d){lastAI=d;
+  const [pi,ei]=await Promise.all([svgImg(d.pattern_svg,256),svgImg(d.emblem_svg,512)]),p=d.palette;
+  THEMES.ai={bg:p.bg,bg2:p.bg2,gold:p.accent,ink:p.ink,greet:d.greeting||d.name,motif:'custom',glyph:d.glyph||'',patternImg:pi,emblemImg:ei,windows:(d.window_shapes||[]).filter(x=>WIN_SHAPES.includes(x))};
+  const o=$('aiopt');o.hidden=false;o.textContent='AI: '+d.name;$('theme').value='ai';if(d.style==='custom'){customSpec=d.shape||{};const co=$('customopt');co.hidden=false;co.textContent='AI shape: '+(d.name||'custom')}$('style').value=d.style;
+  $('pcut').checked=!!d.paper_cut;
+  rebuild(true);
+  const m=$('dmsg');m.textContent='';const card=document.createElement('div');card.className='dcard2';
+  if(ei){const im=document.createElement('img');im.alt='';im.src=ei.toDataURL('image/png');card.appendChild(im)}
+  const tx=document.createElement('div'),h=document.createElement('b');h.textContent=d.name+' ';tx.appendChild(h);
+  [p.bg,p.bg2,p.accent,p.ink].forEach(col=>{const s=document.createElement('span');s.className='sw';s.style.background=col;s.title=col;tx.appendChild(s)});
+  const w=document.createElement('div');w.textContent=d.why||'';tx.appendChild(w);
+  const st={lantern:'Chinese lantern',pumpkin:'8-sided petal box',tuck:'reverse tuck end box'}[d.style]||G.shape||'custom shape';
+  const f=document.createElement('small');f.textContent=`Structure: ${st}. The dieline stays print-ready; board and inner parts are below.`;tx.appendChild(f);
+  if(d.modelName||d.model){const mm=document.createElement('small');mm.textContent=`Made by ${d.modelName||d.model}${d.secs?` in ${d.secs} s`:''}.`;tx.appendChild(mm)}
+  card.appendChild(tx);m.appendChild(card);
+}
+async function makeDesign(){
+  const prompt=$('dprompt').value.trim(),btn=$('dgo');
+  if(prompt.length<3){say('dmsg','Describe your box in a few words first, or tap an example.');$('dprompt').focus();return}
+  const num=id=>Math.min(400,Math.max(15,+$(id).value||15)),body={prompt,L:num('L'),W:num('W'),H:num('H'),model:$('dmodel').value||undefined};
+  const key=JSON.stringify(body);if(designCache.has(key))return applyDesign(designCache.get(key));
+  btn.disabled=true;btn.textContent='Designing…';const t0=Date.now();
+  const tick=setInterval(()=>say('dmsg',`The AI is choosing a structure, colours and motifs for your box… ${Math.round((Date.now()-t0)/1000)} s`),1000);
+  say('dmsg','The AI is choosing a structure, colours and motifs for your box…');
+  try{const r=await fetch('/api/design',{method:'POST',headers:{'content-type':'application/json'},body:key});const j=await r.json().catch(()=>({}));
+    clearInterval(tick);
+    if(r.status===501||r.status===404||r.status===405)throw new Error('AI design is not switched on for this site yet. Pick a preset below.');
+    if(r.status===402&&j.needsCredit){markCredit(j.model);throw new Error(j.error)}
+    if(!r.ok)throw new Error(j.error||'Could not make a design. Please try again.');
+    j.secs=Math.round((Date.now()-t0)/1000);
+    designCache.set(key,j);await applyDesign(j)}
+  catch(e){clearInterval(tick);console.error(e);say('dmsg',e.message||'Could not make a design. Please try again.')}
+  btn.disabled=false;btn.textContent='Generate design'}
+$('dgo').onclick=makeDesign;
+$('dprompt').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)){e.preventDefault();makeDesign()}});
 
+/* ---- AI and preset are separate modes ---- */
+const preset={style:$('style').value,theme:$('theme').value};
+$('style').addEventListener('input',()=>{preset.style=$('style').value});
+$('theme').addEventListener('input',()=>{if($('theme').value!=='ai')preset.theme=$('theme').value});
+function setMode(ai){$('tabai').setAttribute('aria-selected',ai);$('tabpre').setAttribute('aria-selected',!ai);$('paneai').hidden=!ai;$('panepre').hidden=ai;
+  if(ai){if(lastAI)applyDesign(lastAI)}
+  else{$('style').value=preset.style;$('theme').value=preset.theme;rebuild(true)}}
+$('tabai').onclick=()=>setMode(true);$('tabpre').onclick=()=>setMode(false);
+
+/* ---- AI model picker: every language model in the live AI Gateway catalog ---- */
+const fmtCost=c=>c<=0?'free':c<.001?'<0.1¢':c<.01?`${(c*100).toFixed(1)}¢`:`${(c*100).toFixed(0)}¢`;
+function markCredit(id){const o=[...$('dmodel').options].find(x=>x.value===id);if(o&&!/needs paid credit/.test(o.textContent))o.textContent+=' · needs paid credit'}
+fetch('/api/design?models').then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.models)return;
+  const sel=$('dmodel');sel.textContent='';const groups={};
+  const add=(g,m)=>{if(!groups[g]){groups[g]=document.createElement('optgroup');groups[g].label=g}const o=document.createElement('option');o.value=m.id;
+    o.textContent=`${m.name}${m.id===j.default?' (default)':''} · ${m.free?'free':'~'+fmtCost(m.cost)+' per design'}${m.needsCredit?' · needs paid credit':''}`;groups[g].appendChild(o)};
+  j.models.filter(m=>m.free&&!m.needsCredit).forEach(m=>add('Free on this site',m));
+  j.models.filter(m=>!(m.free&&!m.needsCredit)).sort((a,b)=>a.owner.localeCompare(b.owner)||a.cost-b.cost).forEach(m=>add(`${m.owner} (may need paid credit)`,m));
+  Object.values(groups).forEach(g=>sel.appendChild(g));
+  const saved=localStorage.getItem('dmodel');sel.value=saved&&j.models.some(m=>m.id===saved)?saved:j.default;
+  $('dmhint').textContent=`${j.models.length} models from Vercel AI Gateway. Same prompt, different model: compare them. Free ones run on this site's free credit; the rest show their rough cost and need paid credit.`;
+}).catch(()=>{});
+$('dmodel').onchange=()=>localStorage.setItem('dmodel',$('dmodel').value);
+
+init3D();
+(document.fonts?document.fonts.ready:Promise.resolve()).then(()=>rebuild(true));
+}
 </script>
 </body>
 </html>

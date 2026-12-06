@@ -180,14 +180,25 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .mkhead{padding-block:22px 6px}
 .mkhead .mkt{font-stretch:112%;font-weight:800;font-size:clamp(26px,3vw,38px);margin:0 0 6px;line-height:1.1}
 .mkhead .lede{margin:0;max-width:70ch}
+.case .ctl{display:none}
+.case .top{grid-template-columns:minmax(0,1fr)!important}
+.casehead{border-top:1px solid var(--line);padding-bottom:0}
+.casehead h2{font-stretch:112%;font-weight:800;font-size:clamp(24px,3vw,34px);margin:0 0 10px;line-height:1.1}
+.casehead .lede{max-width:80ch}
+.casehead a{color:var(--crease)}
+.estate{display:none}
+body.empty .estate{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;padding:24px;color:var(--mute)}
+body.empty .estate b{color:var(--ink);font-size:20px}
+body.empty .stage canvas,body.empty .stage .steps,body.empty .stage .hud,body.empty .stage .msg,body.empty .dlbar,body.empty .band.sheet{display:none!important}
 @media(min-width:821px){
+  .case .right{position:relative;top:auto;height:min(720px,80vh)}
   .hero.land .wrap{align-items:center}
   .hero.land h1{margin-bottom:18px}
   .hero.land .h3view{margin-top:0;aspect-ratio:1/1;max-height:min(620px,72vh)}
 }
 </style>
 </head>
-<body>
+<body class="empty">
 <header class="nav"><div class="wrap navin">
   <a class="logo" href="./" aria-label="BoxFold AI home">BoxFold AI<i>.</i></a>
   <nav aria-label="Sections"><a href="./">Home</a><a href="./#hi3d">Hi3D</a><a href="./#how">How it works</a></nav>
@@ -276,16 +287,17 @@ button:disabled{opacity:.45;cursor:not-allowed}
     <fieldset class="grp"><legend><span class="sn">3</span> Your brand</legend>
       <div>
         <label for="brand">Brand on the box</label>
-        <input id="brand" value="Rumah Kuih Aminah" maxlength="28">
+        <input id="brand" value="" placeholder="Your brand" maxlength="28">
       </div>
       <div>
         <label for="prod">Product line</label>
-        <input id="prod" value="Lucky cookies, 12 pcs" maxlength="34">
+        <input id="prod" value="" placeholder="Your product line" maxlength="34">
       </div>
     </fieldset>
   </form>
   <div class="right">
     <div class="stage" id="stage">
+      <div class="estate" id="estate"><b>No box yet</b><span>Describe your box and press Generate design, or pick a preset.</span></div>
       <div class="msg" id="msg">Loading 3D preview…</div>
       <ol class="steps" id="steps"><li></li></ol>
       <div class="hud">
@@ -1023,6 +1035,15 @@ $('dmodel').onchange=()=>localStorage.setItem('dmodel',$('dmodel').value);
 init3D();
 (document.fonts?document.fonts.ready:Promise.resolve()).then(()=>rebuild(true));
 }
+</script>
+<script>
+
+(function(){const b=document.body,$=id=>document.getElementById(id),show=()=>{if(!b.classList.contains('empty'))return;b.classList.remove('empty');requestAnimationFrame(()=>window.__app.rebuild(true))};
+  const ad=window.applyDesign;window.applyDesign=applyDesign=async function(d){b.classList.remove('empty');return ad(d)};
+  $('tabpre').addEventListener('click',show);['style','theme'].forEach(id=>$(id).addEventListener('input',show));
+  document.querySelector('.dlbar').addEventListener('click',e=>{if(b.classList.contains('empty')&&e.target.closest('button')){e.preventDefault();e.stopImmediatePropagation();$('copymsg').textContent='Make a design first, then download it.'}},true);
+})();
+
 </script>
 </body>
 </html>

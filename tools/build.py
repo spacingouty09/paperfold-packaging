@@ -74,6 +74,13 @@ cta_band = ('<section class="band ctaband"><div class="wrap">\n  <h2>Your produc
 make_head = ('<section class="band mkhead" id="top"><div class="wrap">\n  <h1 class="mkt">Make your own box</h1>\n'
              '  <p class="lede">Type your product size, describe the box, then fold it in 3D and download a print-ready dieline.</p>\n</div></section>\n\n')
 
+EMPTY_JS = r"""
+(function(){const b=document.body,$=id=>document.getElementById(id),show=()=>{if(!b.classList.contains('empty'))return;b.classList.remove('empty');requestAnimationFrame(()=>window.__app.rebuild(true))};
+  const ad=window.applyDesign;window.applyDesign=applyDesign=async function(d){b.classList.remove('empty');return ad(d)};
+  $('tabpre').addEventListener('click',show);['style','theme'].forEach(id=>$(id).addEventListener('input',show));
+  document.querySelector('.dlbar').addEventListener('click',e=>{if(b.classList.contains('empty')&&e.target.closest('button')){e.preventDefault();e.stopImmediatePropagation();$('copymsg').textContent='Make a design first, then download it.'}},true);
+})();
+"""
 split_css = '''
 /* landing vs tool pages */
 .hero.land .h3view{width:100%;max-height:none;margin-top:24px}
@@ -84,21 +91,43 @@ split_css = '''
 .mkhead{padding-block:22px 6px}
 .mkhead .mkt{font-stretch:112%;font-weight:800;font-size:clamp(26px,3vw,38px);margin:0 0 6px;line-height:1.1}
 .mkhead .lede{margin:0;max-width:70ch}
+.case .ctl{display:none}
+.case .top{grid-template-columns:minmax(0,1fr)!important}
+.casehead{border-top:1px solid var(--line);padding-bottom:0}
+.casehead h2{font-stretch:112%;font-weight:800;font-size:clamp(24px,3vw,34px);margin:0 0 10px;line-height:1.1}
+.casehead .lede{max-width:80ch}
+.casehead a{color:var(--crease)}
+.estate{display:none}
+body.empty .estate{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;padding:24px;color:var(--mute)}
+body.empty .estate b{color:var(--ink);font-size:20px}
+body.empty .stage canvas,body.empty .stage .steps,body.empty .stage .hud,body.empty .stage .msg,body.empty .dlbar,body.empty .band.sheet{display:none!important}
 @media(min-width:821px){
+  .case .right{position:relative;top:auto;height:min(720px,80vh)}
   .hero.land .wrap{align-items:center}
   .hero.land h1{margin-bottom:18px}
   .hero.land .h3view{margin-top:0;aspect-ratio:1/1;max-height:min(620px,72vh)}
 }
 '''
-start = '/* ---- Hi3D showcase viewer ---- */'
-showcase = extra[extra.index(start):extra.index('/* ---- AI design')]
-land_js = 'const $=id=>document.getElementById(id);\n' + showcase
-landing = (head.replace('/*STYLE*/', style + '\n' + css + split_css) + nav_land + '\n' + hero_land + hi3d_land + how + cta_band + foot +
-           '\n<script src="vendor/three.min.js"></script>\n<script src="vendor/OrbitControls.js"></script>\n<script src="vendor/GLTFLoader.js"></script>\n<script>\n' + land_js + '\n</script>\n</body>\n</html>\n')
-make = out.replace(body, nav_make + '\n' + make_head + app_sheet + foot).replace('/*STYLE*/', '')
+
+case_head = ('<section class="band casehead" id="case"><div class="wrap">\n  <p class="eyebrow">Case study</p>\n'
+             '  <h2>CNY lantern box: what you get</h2>\n'
+             '  <p class="lede">An 8-sided Chinese New Year lantern for 12 cookies, 90 × 90 × 70 mm. Fold it below, turn it, look inside, then scroll for the true-size dieline, how it goes together and the files a print shop needs. <a href="make.html">Make your own box</a> to get the same for your product.</p>\n'
+             '</div></section>\n\n')
+case_app = app_sheet.replace('<section class="band app" id="make">', '<section class="band app case">', 1)
+assert case_app != app_sheet
+land_body = nav_land + '\n' + hero_land + case_head + case_app + hi3d_land + how + cta_band + foot
+landing = out.replace(body, land_body).replace('</style>', split_css + '</style>', 1)
+assert landing != out
+make = out.replace(body, nav_make + '\n' + make_head + app_sheet + foot)
 assert make != out
 make = make.replace('</style>', split_css + '</style>', 1)
 make = make.replace('<title>BoxFold AI: festive packaging that folds from one sheet</title>', '<title>Make your own box · BoxFold AI</title>')
+make = make.replace('<body>', '<body class="empty">', 1)
+make = make.replace('<div class="msg" id="msg">', '<div class="estate" id="estate"><b>No box yet</b><span>Describe your box and press Generate design, or pick a preset.</span></div>\n      <div class="msg" id="msg">', 1)
+make = make.replace('<input id="brand" value="Rumah Kuih Aminah"', '<input id="brand" value="" placeholder="Your brand"', 1)
+make = make.replace('<input id="prod" value="Lucky cookies, 12 pcs"', '<input id="prod" value="" placeholder="Your product line"', 1)
+assert 'class="empty"' in make and 'id="estate"' in make and 'placeholder="Your brand"' in make
+make = make.replace('</body>', '<script>\n' + EMPTY_JS + '\n</script>\n</body>', 1)
 open('public/index.html', 'w').write(landing)
 open('public/make.html', 'w').write(make)
 print('landing', len(landing), 'make', len(make))
