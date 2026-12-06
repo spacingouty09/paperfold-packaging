@@ -7,7 +7,14 @@ function profileOf(S){
   if(pr.length<2){const r=Math.min(3.2,Math.max(.4,+S.body_height_ratio||1))*2,t=S.top==='low'?.22:S.top==='petal'?.57:Math.min(3,Math.max(.25,+S.top_height_ratio||1))*2;
     pr=S.top==='petal'?[[1,0],[1,r],[.92,r+t*.45],[.7,r+t*.8],[0,r+t]]:[[1,0],[1,r],[0,r+t]]}
   pr.sort((p,q)=>p[1]-q[1]);const out=[];for(const p of pr){if(out.length&&p[1]-out[out.length-1][1]<1e-3){out[out.length-1][0]=Math.max(out[out.length-1][0],p[0]);continue}out.push(p.slice())}
-  const m=Math.max(...out.map(p=>p[0]))||1,h0=out[0][1];return out.slice(0,14).map(p=>[p[0]/m,(p[1]-h0)/m]);
+  let m=Math.max(...out.map(p=>p[0]))||1,h0=out[0][1];let q=out.slice(0,14).map(p=>[p[0]/m,(p[1]-h0)/m]);
+  // smooth: a sparse curve (a ball given as 5 points) would fold as a barrel, so long curved gaps get extra rings on a Catmull-Rom spline; straight walls stay straight
+  const sm=[q[0]];for(let i=0;i<q.length-1;i++){const p0=q[Math.max(0,i-1)],p1=q[i],p2=q[i+1],p3=q[Math.min(q.length-1,i+2)],dh=p2[1]-p1[1];
+    const n=Math.abs(p2[0]-p1[0])<.02||q.length<3?1:Math.min(4,Math.ceil(dh/.22));
+    for(let j=1;j<n;j++){const t=j/n,t2=t*t,t3=t2*t,cr=k=>.5*(2*p1[k]+(-p0[k]+p2[k])*t+(2*p0[k]-5*p1[k]+4*p2[k]-p3[k])*t2+(-p0[k]+3*p1[k]-3*p2[k]+p3[k])*t3);
+      const h=cr(1);if(h>sm[sm.length-1][1]+.02&&h<p2[1]-.02)sm.push([Math.max(0,cr(0)),h])}
+    sm.push(p2.slice())}
+  m=Math.max(...sm.map(p=>p[0]))||1;return sm.slice(0,22).map(p=>[p[0]/m,p[1]/m]);
 }
 function geomCustom(L,W,H,sup,tb=0,pcut=false,S={}){
   const N=Math.round(Math.min(16,Math.max(3,+S.sides||8))),C=Math.PI/N,tn=Math.tan(C);
@@ -18,7 +25,7 @@ function geomCustom(L,W,H,sup,tb=0,pcut=false,S={}){
   pr[0][0]=Math.max(pr[0][0],.3);                      // it has to stand: a flat base at least 30% of the widest width
   // belt: a straight band at the widest ring (holds the print, the walls join along it)
   {let k=pr.reduce((b,p,i)=>p[0]>pr[b][0]+1e-6?i:b,0);const nx=pr[k+1];
-   if(!(nx&&Math.abs(nx[0]-pr[k][0])<.02&&nx[1]-pr[k][1]>=.2)){const bh=.35;pr=pr.map((p,i)=>i>k?[p[0],p[1]+bh]:p);pr.splice(k+1,0,[pr[k][0],pr[k][1]+bh])}
+   if(!(nx&&Math.abs(nx[0]-pr[k][0])<.02&&nx[1]-pr[k][1]>=.2)){const bh=.25;pr=pr.map((p,i)=>i>k?[p[0],p[1]+bh]:p);pr.splice(k+1,0,[pr[k][0],pr[k][1]+bh])}
    pr.beltK=k}
   const e=pr.beltK;
   // scale: the product (a0 across, Hp tall) must fit standing on the base
