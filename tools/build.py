@@ -25,6 +25,17 @@ for a,b in R2:
     assert script.count(a)==1,a; script=script.replace(a,b)
 a="function paperCut(cx,cy,w,h){"
 assert script.count(a)==1; script=script.replace(a,a+"if($('theme').value==='ai'&&THEMES.ai&&THEMES.ai.windows&&THEMES.ai.windows.length)return themedCut(THEMES.ai.windows,cx,cy,w,h);")
+# 3D flicker fix: (1) fit the depth range to the model every frame, (2) push glue tabs behind the wall they sit on
+R3=[("ready=true;(function loop(){requestAnimationFrame(loop);controls.update();renderer.render(scene,camera)})();",
+  "ready=true;(function loop(){requestAnimationFrame(loop);controls.update();fitDepth();renderer.render(scene,camera)})();"),
+ ("const ins=p.insert!==undefined;inner.add(new THREE.Mesh(geo,ins?mOutI:mOut),new THREE.Mesh(geo,ins?mInI:mIn));",
+  "const ins=p.insert!==undefined,back=p.glue||/^(glue|lglue|ftab)/.test(p.id);inner.add(new THREE.Mesh(geo,back?glueM[0]:ins?mOutI:mOut),new THREE.Mesh(geo,back?glueM[1]:ins?mInI:mIn));"),
+ ("  frees=[];root=new THREE.Group();scene.add(root);groups={};",
+  "  const glueM=[mOut,mIn].map(m=>{const c=m.clone();c.polygonOffset=true;c.polygonOffsetFactor=2;c.polygonOffsetUnits=4;return c});mats.push(...glueM);\n  depthR=Math.max(Math.hypot(G.SW,G.SH),Math.hypot(...G.dim))*.6+50;\n  frees=[];root=new THREE.Group();scene.add(root);groups={};"),
+]
+for a,b in R3:
+    assert script.count(a)==1,a[:60]; script=script.replace(a,b)
+script=script.replace("function build3D(cv,resetCam){","let depthR=1000;function fitDepth(){const d=camera.position.distanceTo(controls.target),n=Math.max(.5,d-depthR),f=d+depthR;if(Math.abs(camera.near-n)>.5||Math.abs(camera.far-f)>.5){camera.near=n;camera.far=f;camera.updateProjectionMatrix()}}\nfunction build3D(cv,resetCam){",1)
 assert 'onFold(p)' in script
 assert 'G.SW+2*pad' in script
 assert "__afterBuild" in script and "__app" in script

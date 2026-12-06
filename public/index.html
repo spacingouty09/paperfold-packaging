@@ -670,8 +670,9 @@ function init3D(){
   const fill=new THREE.DirectionalLight(0xffffff,.25);fill.position.set(-400,100,-300);scene.add(fill);
   controls=new THREE.OrbitControls(camera,renderer.domElement);controls.enableDamping=true;
   const ro=new ResizeObserver(()=>{const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()});ro.observe(stage);
-  ready=true;(function loop(){requestAnimationFrame(loop);controls.update();renderer.render(scene,camera)})();
+  ready=true;(function loop(){requestAnimationFrame(loop);controls.update();fitDepth();renderer.render(scene,camera)})();
 }
+let depthR=1000;function fitDepth(){const d=camera.position.distanceTo(controls.target),n=Math.max(.5,d-depthR),f=d+depthR;if(Math.abs(camera.near-n)>.5||Math.abs(camera.far-f)>.5){camera.near=n;camera.far=f;camera.updateProjectionMatrix()}}
 function build3D(cv,resetCam){
   if(!ready)return;
   if(root){scene.remove(root);root.traverse(o=>{if(o.geometry)o.geometry.dispose()})}
@@ -679,6 +680,8 @@ function build3D(cv,resetCam){
   const mOut=new THREE.MeshStandardMaterial({map:tex,roughness:.75,side:THREE.FrontSide});
   const mIn=new THREE.MeshStandardMaterial({color:G.tb>1?0xb8925e:0xe9e1d2,roughness:.95,side:THREE.BackSide});
   mats=[mOut,mIn];const mOutI=new THREE.MeshStandardMaterial({map:tex,roughness:.85,side:THREE.FrontSide}),mInI=new THREE.MeshStandardMaterial({color:0xd8c9ae,roughness:.95,side:THREE.BackSide});matsI=G.kind==='lantern'?[mOutI,mInI]:[];
+  const glueM=[mOut,mIn].map(m=>{const c=m.clone();c.polygonOffset=true;c.polygonOffsetFactor=2;c.polygonOffsetUnits=4;return c});mats.push(...glueM);
+  depthR=Math.max(Math.hypot(G.SW,G.SH),Math.hypot(...G.dim))*.6+50;
   frees=[];root=new THREE.Group();scene.add(root);groups={};const rp=G.P[0].pivot;
   for(const p of G.P){
     const outer=new THREE.Group(),inner=new THREE.Group(),[px,py]=p.pivot,phi=p.phi||0;outer.add(inner);
@@ -691,7 +694,7 @@ function build3D(cv,resetCam){
     if(p.holes)p.holes.forEach(([hx,hy,r])=>{const X=hx-px,Y=-(hy-py),pa=new THREE.Path();pa.absarc(X*cs+Y*sn,-X*sn+Y*cs,r,0,Math.PI*2,true);sh.holes.push(pa)});
     const geo=new THREE.ShapeGeometry(sh),pos=geo.attributes.position,uv=geo.attributes.uv;
     for(let i=0;i<pos.count;i++){const x=pos.getX(i),y=pos.getY(i),X=x*cs-y*sn,Y=x*sn+y*cs;uv.setXY(i,(X+px)/G.SW,1-(py-Y)/G.SH)}
-    const ins=p.insert!==undefined;inner.add(new THREE.Mesh(geo,ins?mOutI:mOut),new THREE.Mesh(geo,ins?mInI:mIn));
+    const ins=p.insert!==undefined,back=p.glue||/^(glue|lglue|ftab)/.test(p.id);inner.add(new THREE.Mesh(geo,back?glueM[0]:ins?mOutI:mOut),new THREE.Mesh(geo,back?glueM[1]:ins?mInI:mIn));
     groups[p.id]=inner;inner.userData=p;
     if(p.free){outer.userData={flat:outer.position.clone(),to:new THREE.Vector3(...p.free.pos),q1:new THREE.Quaternion().setFromEuler(new THREE.Euler(...p.free.rot)),p};frees.push(outer)}
   }
