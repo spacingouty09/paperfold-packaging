@@ -1236,7 +1236,7 @@ function notesPoly(G){
   if(tuck){add(3,cen(tuck),14,-8);det.push({n:[3],title:'Tuck flap (插舌) with lock tab (卡舌)',text:(G.cap.length>1?`The domed lid (${G.cap.length} faces glued together) swings over`:'The lid face folds over')+' and its tuck flap slides inside the face next to it. The narrow end is the lock tab. This is where the product goes in, with no glue.',vb:vb(box([...lid,tuck]),6)});
     const sl=G.slits[0],m=[(sl[0][0]+sl[1][0])/2,(sl[0][1]+sl[1][1])/2];add(4,m,14,10);
     det.push({n:[4],title:'Lock slot (卡槽)',text:`A ${(G.lw+1).toFixed(0)} mm slit ${G.h1.toFixed(0)} mm in from the lid edge. The lock tab pokes through it, so the lid can't spring open.`,vb:vb(box([qf]),6)})}
-  const cr=pc('cradle');if(cr&&G.cradle){const C=G.cradle;add(5,cen(cr),16,-12);
+  const cr=pc('cradle');if(cr&&G.cradle){const C=G.cradle,cb=box([cr]);add(5,[cb[0]+(cb[2]-cb[0])*.22,cb[1]+(cb[3]-cb[1])*.22],-14,-12);
     det.push({n:[5],title:'Cradle (托架)',text:`A ${C.plat[0].toFixed(0)} × ${C.plat[1].toFixed(0)} mm platform on 4 legs (${C.legH.toFixed(0)} mm tall) that fold down and lean in to stand on the base face. It holds the product in the middle, where the ${G.solid.replace(/_/g,' ')} is widest, so the box is ${Math.round(C.gain*100)}% smaller than with the product sitting on the base.`,vb:vb(box(G.P.filter(p=>p.id==='cradle'||/^leg/.test(p.id))),5)})}
   return {marks,det}}
 function polyAsm(G,NO){
