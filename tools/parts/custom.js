@@ -149,9 +149,9 @@ function paintCustom(G,th,brand,prod){
   cutOutline(c,G,th.gold);
   const cx=x0+s/2,er=Math.min(s*.42,H*.32);if(!mk)emblem(c,th,cx,T+H*.42,er);
   if(!mk&&H>er*2.9)text(c,brand,cx,T+H*.42+er*1.25,s*.9,Math.min(s*.13,H*.08),th.ink,800);
-  const side=(i,str,col,sz)=>{const x=x0+i*s+s/2;c.save();c.translate(x,T+H/2);c.rotate(-Math.PI/2);text(c,str,0,0,H*.85,sz,col,800);c.restore()};
+  const side=(i,str,col,sz)=>{if(sz<3)return;const x=x0+i*s+s/2;c.save();c.translate(x,T+H/2);c.rotate(-Math.PI/2);text(c,str,0,0,H*.85,sz,col,800);c.restore()};
   G.greetW.forEach(i=>{if(i!==G.brandW)side(i,th.greet,th.gold,Math.min(s*.2,H*.12))});
-  if(G.brandW>0){const xb=x0+G.brandW*s+s/2;c.save();c.translate(xb,T+H/2);c.rotate(-Math.PI/2);text(c,brand,0,-s*.12,H*.85,Math.min(s*.18,H*.1),th.ink,800);text(c,prod,0,s*.16,H*.85,Math.min(s*.1,H*.07),th.ink,400);c.restore()}
+  if(G.brandW>0&&Math.min(s*.18,H*.1)>=3){const xb=x0+G.brandW*s+s/2;c.save();c.translate(xb,T+H/2);c.rotate(-Math.PI/2);text(c,brand,0,-s*.12,H*.85,Math.min(s*.18,H*.1),th.ink,800);text(c,prod,0,s*.16,H*.85,Math.min(s*.1,H*.07),th.ink,400);c.restore()}
   paintInserts(c,G);return cv;
 }
 /* themed paper-cut windows: a column of AI-chosen shapes; 8 mm from every fold, at least 4 mm of board between cuts */
