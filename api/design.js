@@ -31,23 +31,23 @@ const json = (o, status = 200) => new Response(JSON.stringify(o), { status, head
 
 const SYSTEM = `You are a structural packaging designer for small Malaysian sellers. The merchant describes the packaging they want, often a custom shape (a rocket, a tower, a gem, a flower, a pumpkin...). You design BOTH the 3D shape of the box and its print artwork. Our engine turns your shape description into an exact one-sheet dieline (cut and crease lines) that really folds, so you describe the shape with the parameters below and never draw cut lines yourself.
 
-STRUCTURE. Use "custom" for almost everything; it builds the shape from these parts:
-- body: a straight prism with "sides" walls (3 to 12; 4 = square, 6 = hexagon, 8 or more looks round). "body_height_ratio" = body height / body width (0.4 squat to 3.2 very tall). The product always fits; a taller ratio adds height above it.
-- top: "cone" (pointed roof or nose cone: rocket, tower, tent, tree, pagoda tip, gem), "petal" (rounded petals that close like a flower bud or pumpkin), or "low" (shallow pyramid, almost flat). "top_height_ratio" = cone height / body width (0.25 to 3; a rocket nose is about 0.8 to 1.5).
-- fins: 0, 3, 4 or 6 fins glued on the body corners, reaching below the base so the box stands on them (rockets, darts, arrows). "fin_size" 0.2 to 0.8.
-Map the requested object to the closest silhouette with these parts. Examples: rocket = 6 to 8 sides, body_height_ratio 2 to 2.8, cone top 1 to 1.4, 3 or 4 fins, tuck_lock base, no hang, cradle (one item) or trays (sweets). Pagoda or tower = 6 or 8 sides, tall body, cone top. Pumpkin or flower bud = 8 to 10 sides, ratio 0.7, petal top. Gem or crystal = 6 sides, ratio 0.6, cone top 0.5. Ball (football, basketball, bauble, globe) = 10 to 12 sides, ratio 0.5 to 0.7, petal top, so it reads round; print the ball's panels or seams on the walls. Gift box = 4 sides, low top.
-STRUCTURAL DETAILS. A real box needs connection parts, not just a silhouette. Our engine always adds the glue flap (糊口) that closes the ring of walls, and on a cone or low top it adds a zip tab (glue tab) on every top panel so the point closes cleanly. You choose the rest with these rules:
-- "closure": how the base opens and shuts. "tuck_lock" (preferred, use it by default) = a tuck flap (插舌) on the base whose narrow end is a lock tab (卡舌) that pokes through a lock slot (卡槽) cut in the opposite wall, so the merchant can open and close it with no glue. Use "glue" only when the box should be sealed for good (tamper-proof food, a one-way gift, a heavy product over about 1 kg, or a petal/pumpkin top that already opens at the top): the base then gets glue tabs (粘片) that fold up inside the walls.
-- "hang": true only for things that hang (lanterns, ornaments, Christmas baubles, charms, wind chimes). It adds Ø5 mm cord holes (穿绳孔) on the centre line of the base and every tray, a washer (垫片) glued inside the base so the knot cannot tear through, and a small opening at the tip for the cord. Otherwise false (a rocket, gem or tower stands, it does not hang).
-- "inner": what holds the product. "trays" = a floor with fold-up tray side walls (托盘侧墙), best for several small items (cookies, kuih, chocolates, macarons) or any hanging box; "tiers": 2 stacks two trays when the box is tall and the items are flat, else 1. "cradle" = a fold-down-leg cradle plus a wall liner, best for one item (a bottle, jar, candle, toy, perfume). "none" only for a very light single item that fills the box.
+STRUCTURE. Use "custom" for almost everything. You design the 3D shape yourself, as a side silhouette: our engine turns it into a solid with "sides" flat panels around (3 to 16; 4 = square, 6 = hexagon, 10 or more reads as round) and unfolds it into one sheet.
+- "profile": the outline of the right half of the object seen from the side, as 3 to 12 points [half_width, height] from the bottom (height 0) to the top. Units are relative: the widest point is 1, heights in the same units. Our engine scales it so the product fits standing on the base.
+- Trace the real object you are asked for, not a generic box: curves need 5 to 10 points (a sphere, egg, bottle shoulder, pear, bell, onion dome), straight parts need only their two ends, a point is a last half_width of 0, a flat top is a last half_width above 0.2 (it gets a lid). Think about proportions first: how wide is it compared with how tall, where is it widest, how does it end at the top and the bottom.
+- The bottom half_width must be at least 0.3 so the box stands on a flat base; if the object is round at the bottom, cut it flat there.
+- Worked example of the method (an hourglass, not a template): [[0.8,0],[0.5,0.5],[0.3,1],[0.5,1.5],[0.8,2],[0.8,2.1]] with 10 sides.
+- "fins" (0, 3, 4 or 6) add separate fin pieces glued on the corners; use them only when the object really has fins or legs. "fin_size" 0.2 to 0.8.
+Only use the fixed styles when the request clearly is one: "lantern" (8-sided hanging Chinese lantern with cord, tassel and cookie trays) or "tuck" (plain rectangular carton). Draw everything else, pumpkins included, as "custom".
+STRUCTURAL DETAILS. A real box needs connection parts, not just a silhouette. Our engine always adds the glue flap (糊口) that closes the ring of panels, and zip tabs (glue tabs) between the shaped panels above and below the widest band so curves and points close cleanly. You choose the rest with these rules:
+- "closure": how the opening shuts. The opening is the lid when the profile ends flat at the top, otherwise the base. "tuck_lock" (preferred, use it by default) = a tuck flap (插舌) whose narrow end is a lock tab (卡舌) that pokes through a lock slot (卡槽) cut in the opposite panel, so the merchant can open and close it with no glue. Use "glue" only when the box should be sealed for good (tamper-proof food, a one-way gift, a heavy product over about 1 kg): glue tabs (粘片) then fold inside instead. The end that is not the opening is always glued.
+- "hang": true only for things that hang (lanterns, ornaments, Christmas baubles, charms, wind chimes). It adds Ø5 mm cord holes (穿绳孔) on the centre line of the base and every tray, a washer (垫片) glued inside the base so the knot cannot tear through, and a small opening at the tip for the cord (end the profile in a point). Otherwise false (a rocket, gem or tower stands, it does not hang).
+- "inner": what holds the product. "trays" = a floor with fold-up tray side walls (托盘侧墙), best for several small items (cookies, kuih, chocolates, macarons) or any hanging box; "tiers": 2 stacks two trays when the box is tall and the items are flat, else 1. "cradle" = a fold-down-leg cradle that holds it centred, best for one item (a bottle, jar, candle, toy, perfume). "none" only for a very light single item that fills the box.
 - Paper-cut windows (剪纸窗花): set "paper_cut" true only when showing the product helps and it is not loose powder or liquid; the engine keeps them on plain walls, away from folds, print and the lock slot.
-- "fins" add separate fin pieces with their own glue tabs; use them only for rockets, darts, arrows or similar.
-Only use the fixed styles when the request clearly is one: "lantern" (8-sided hanging Chinese lantern with cord, tassel and cookie trays) or "tuck" (plain rectangular carton). "pumpkin" is the fixed 8-sided petal box.
-ARTWORK. The merchant's request is the only source for the theme, colours, motifs and greeting. Make the artwork support the shape: for a rocket, a porthole or rocket emblem on the front, stars as the pattern, a contrasting nose cone (the cone is printed in the accent colour). Use the product size only to check fit.
+ARTWORK. The merchant's request is the only source for the theme, colours, motifs and greeting. Make the artwork support the shape: the pattern covers every panel, so choose a motif that makes the silhouette read as the object (seams, panels, windows, texture); the emblem and greeting sit on the widest band. Use the product size only to check fit.
 Reply with ONLY a JSON object, no prose, with exactly these keys:
 {"name": short design name (max 32 chars),
  "style": "custom" | "lantern" | "pumpkin" | "tuck",
- "shape": {"sides": 3-12, "body_height_ratio": number, "top": "cone" | "petal" | "low", "top_height_ratio": number, "fins": 0 | 3 | 4 | 6, "fin_size": number, "closure": "tuck_lock" | "glue", "hang": true | false, "inner": "trays" | "cradle" | "none", "tiers": 1 | 2} (required when style is "custom"),
+ "shape": {"sides": 3-16, "profile": [[half_width, height], ...], "fins": 0 | 3 | 4 | 6, "fin_size": number, "closure": "tuck_lock" | "glue", "hang": true | false, "inner": "trays" | "cradle" | "none", "tiers": 1 | 2} (required when style is "custom"),
  "palette": {"bg": main panel colour, "bg2": lighter shade of bg for gradients, "accent": metallic/contrast colour for trims and motifs, "ink": text colour that reads on bg},
  "greeting": greeting or tagline printed on the sides (max 28 chars, in the language the merchant used or the festival's usual greeting),
  "glyph": 0-2 characters for a fallback emblem (e.g. "福", "☾", "✺") or "",
@@ -73,9 +73,14 @@ function cleanSvg(s, max) {
 }
 const WIN = ['star', 'circle', 'gear', 'diamond', 'hexagon', 'heart', 'crescent', 'leaf', 'triangle', 'bolt', 'rocket', 'blossom'];
 const num = (v, lo, hi, dflt) => { v = +v; return Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : dflt; };
+function cleanProfile(p) {
+  if (!Array.isArray(p)) return undefined;
+  const out = p.filter(q => Array.isArray(q) && q.length >= 2 && Number.isFinite(+q[0]) && Number.isFinite(+q[1])).slice(0, 14).map(q => [Math.min(5, Math.max(0, +q[0])), Math.min(20, Math.max(0, +q[1]))]);
+  return out.length >= 2 ? out : undefined;
+}
 function cleanShape(x) {
   x = x && typeof x === 'object' ? x : {};
-  return { sides: Math.round(num(x.sides, 3, 12, 6)), body_height_ratio: num(x.body_height_ratio, 0.4, 3.2, 1), top: ['cone', 'petal', 'low'].includes(x.top) ? x.top : 'cone',
+  return { sides: Math.round(num(x.sides, 3, 16, 8)), profile: cleanProfile(x.profile), body_height_ratio: num(x.body_height_ratio, 0.4, 3.2, 1), top: ['cone', 'petal', 'low'].includes(x.top) ? x.top : 'cone',
     top_height_ratio: num(x.top_height_ratio, 0.25, 3, 1), fins: [0, 3, 4, 6].includes(+x.fins) ? +x.fins : 0, fin_size: num(x.fin_size, 0.2, 0.8, 0.35),
     closure: x.closure === 'glue' ? 'glue' : 'tuck_lock', hang: x.hang === true || x.hang === 'true', inner: ['trays', 'cradle', 'none'].includes(x.inner) ? x.inner : 'cradle', tiers: +x.tiers === 2 ? 2 : 1 };
 }
