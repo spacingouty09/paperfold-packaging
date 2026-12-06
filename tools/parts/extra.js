@@ -108,12 +108,13 @@ async function applyDesign(d){lastAI=d;
   const w=document.createElement('div');w.textContent=d.why||'';tx.appendChild(w);
   const st={lantern:'Chinese lantern',pumpkin:'8-sided petal box',tuck:'reverse tuck end box'}[d.style];
   const f=document.createElement('small');f.textContent=`Structure: ${st}. The dieline stays print-ready; board and inner parts are below.`;tx.appendChild(f);
+  if(d.modelName||d.model){const mm=document.createElement('small');mm.textContent=`Made by ${d.modelName||d.model}${d.secs?` in ${d.secs} s`:''}.`;tx.appendChild(mm)}
   card.appendChild(tx);m.appendChild(card);
 }
 async function makeDesign(){
   const prompt=$('dprompt').value.trim(),btn=$('dgo');
   if(prompt.length<3){say('dmsg','Describe your box in a few words first, or tap an example.');$('dprompt').focus();return}
-  const num=id=>Math.min(400,Math.max(15,+$(id).value||15)),body={prompt,L:num('L'),W:num('W'),H:num('H')};
+  const num=id=>Math.min(400,Math.max(15,+$(id).value||15)),body={prompt,L:num('L'),W:num('W'),H:num('H'),model:$('dmodel').value||undefined};
   const key=JSON.stringify(body);if(designCache.has(key))return applyDesign(designCache.get(key));
   btn.disabled=true;btn.textContent='Designing…';const t0=Date.now();
   const tick=setInterval(()=>say('dmsg',`The AI is choosing a structure, colours and motifs for your box… ${Math.round((Date.now()-t0)/1000)} s`),1000);
@@ -121,7 +122,9 @@ async function makeDesign(){
   try{const r=await fetch('/api/design',{method:'POST',headers:{'content-type':'application/json'},body:key});const j=await r.json().catch(()=>({}));
     clearInterval(tick);
     if(r.status===501||r.status===404||r.status===405)throw new Error('AI design is not switched on for this site yet. Pick a preset below.');
+    if(r.status===402&&j.needsCredit){markCredit(j.model);throw new Error(j.error)}
     if(!r.ok)throw new Error(j.error||'Could not make a design. Please try again.');
+    j.secs=Math.round((Date.now()-t0)/1000);
     designCache.set(key,j);await applyDesign(j)}
   catch(e){clearInterval(tick);console.error(e);say('dmsg',e.message||'Could not make a design. Please try again.')}
   btn.disabled=false;btn.textContent='Generate design'}
@@ -136,3 +139,18 @@ function setMode(ai){$('tabai').setAttribute('aria-selected',ai);$('tabpre').set
   if(ai){if(lastAI)applyDesign(lastAI)}
   else{$('style').value=preset.style;$('theme').value=preset.theme;rebuild(true)}}
 $('tabai').onclick=()=>setMode(true);$('tabpre').onclick=()=>setMode(false);
+
+/* ---- AI model picker: every language model in the live AI Gateway catalog ---- */
+const fmtCost=c=>c<=0?'free':c<.001?'<0.1¢':c<.01?`${(c*100).toFixed(1)}¢`:`${(c*100).toFixed(0)}¢`;
+function markCredit(id){const o=[...$('dmodel').options].find(x=>x.value===id);if(o&&!/needs paid credit/.test(o.textContent))o.textContent+=' · needs paid credit'}
+fetch('/api/design?models').then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.models)return;
+  const sel=$('dmodel');sel.textContent='';const groups={};
+  const add=(g,m)=>{if(!groups[g]){groups[g]=document.createElement('optgroup');groups[g].label=g}const o=document.createElement('option');o.value=m.id;
+    o.textContent=`${m.name}${m.id===j.default?' (default)':''} · ${m.free?'free':'~'+fmtCost(m.cost)+' per design'}${m.needsCredit?' · needs paid credit':''}`;groups[g].appendChild(o)};
+  j.models.filter(m=>m.free&&!m.needsCredit).forEach(m=>add('Free on this site',m));
+  j.models.filter(m=>!(m.free&&!m.needsCredit)).sort((a,b)=>a.owner.localeCompare(b.owner)||a.cost-b.cost).forEach(m=>add(`${m.owner} (may need paid credit)`,m));
+  Object.values(groups).forEach(g=>sel.appendChild(g));
+  const saved=localStorage.getItem('dmodel');sel.value=saved&&j.models.some(m=>m.id===saved)?saved:j.default;
+  $('dmhint').textContent=`${j.models.length} models from Vercel AI Gateway. Same prompt, different model: compare them. Free ones run on this site's free credit; the rest show their rough cost and need paid credit.`;
+}).catch(()=>{});
+$('dmodel').onchange=()=>localStorage.setItem('dmodel',$('dmodel').value);

@@ -44,6 +44,8 @@
         <label for="dprompt">What should your box look like?</label>
         <textarea id="dprompt" rows="3" maxlength="500" placeholder="e.g. Hari Raya kuih box, emerald green with gold songket lines and ketupat"></textarea>
         <div class="chips" id="dchips"></div>
+        <div class="mrow"><label for="dmodel">AI model</label><select id="dmodel"><option value="">Default (free)</option></select></div>
+        <p class="hint" id="dmhint">Compare models: same prompt, different model. Models marked free run on the site's free Vercel credit; others need paid credit.</p>
         <div class="presets"><button type="button" id="dgo" class="go">Generate design</button></div>
         <p class="hint">Only your words and the product size are sent. The AI picks the box structure, colours and motifs on its own.</p>
         <div class="note" id="dmsg" role="status"></div>

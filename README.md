@@ -46,6 +46,7 @@ All parts of a style come from one sheet. Board thickness (350 gsm card, E-flute
 | `HI3D_MAX_PER_IP` | Runs per visitor per hour (per server instance), default 3. |
 | `DEMO_CODE` | Optional: require this code in the `x-demo-code` header. |
 | `AI_GATEWAY_MODEL` | Model for prompt-to-design, default `alibaba/qwen4-35b-a3b` (covered by the AI Gateway free tier). `anthropic/claude-sonnet-5.5` gives richer motifs, about 3 US cents per design, and needs paid AI Gateway credit. |
+| (model picker) | The design box lists every language model in the live AI Gateway catalog (`GET /api/design?models`), cheapest first, so models can be compared on the same prompt. The server only accepts models from that catalog. Models the gateway refuses on the free tier are marked "needs paid credit". |
 | `AI_GATEWAY_API_KEY` | Only needed outside Vercel; on Vercel the OIDC token is used. |
 | `DESIGN_MAX_PER_IP` | Designs per visitor per hour (per server instance), default 20. |
 

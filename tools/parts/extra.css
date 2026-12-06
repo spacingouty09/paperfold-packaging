@@ -76,3 +76,5 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .modes button[aria-selected=true]{background:var(--ink);color:var(--bg)}
 .modes button[aria-selected=true] .tag{background:var(--bg);color:var(--ink)}
 .pre{display:grid;gap:12px}
+.mrow{display:grid;gap:4px;margin-top:4px}
+.mrow select{width:100%}

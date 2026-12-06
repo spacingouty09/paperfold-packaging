@@ -2,6 +2,31 @@
 // Auth: Vercel OIDC token (automatic on Vercel) or AI_GATEWAY_API_KEY. Model: AI_GATEWAY_MODEL (default alibaba/qwen4-35b-a3b, on the AI Gateway free tier; anthropic/claude-sonnet-5.5 needs paid credit).
 const GATEWAY = 'https://ai-gateway.vercel.sh/v1/chat/completions';
 const hits = new Map();
+const DEFAULT_MODEL = process.env.AI_GATEWAY_MODEL || 'alibaba/qwen4-35b-a3b';
+const KNOWN_FREE = new Set([DEFAULT_MODEL, 'alibaba/qwen4-35b-a3b']);
+const needsCredit = new Set(); // models the gateway refused on the free tier, learned at runtime
+let catalog = null, catalogAt = 0;
+// Live list of language models from the public AI Gateway catalog; this is the allow-list for the model picker.
+async function getCatalog() {
+  if (catalog && Date.now() - catalogAt < 3600e3) return catalog;
+  try {
+    const r = await fetch('https://ai-gateway.vercel.sh/v1/models');
+    const j = await r.json();
+    const list = (j.data || []).filter(m => m.type === 'language' && !/-batch$/.test(m.id)).map(m => {
+      const pin = +(m.pricing?.input || 0), pout = +(m.pricing?.output || 0);
+      return { id: m.id, name: m.name || m.id, owner: m.owned_by || m.id.split('/')[0], max: m.max_tokens || 12000,
+        cost: pin * 2500 + pout * 5000, free: (pin === 0 && pout === 0) || KNOWN_FREE.has(m.id) };
+    });
+    if (list.length) { catalog = new Map(list.map(m => [m.id, m])); catalogAt = Date.now(); }
+  } catch {}
+  return catalog || new Map([[DEFAULT_MODEL, { id: DEFAULT_MODEL, name: DEFAULT_MODEL, owner: DEFAULT_MODEL.split('/')[0], max: 12000, cost: 0, free: true }]]);
+}
+
+export async function GET(request) {
+  const cat = await getCatalog();
+  const models = [...cat.values()].map(m => ({ ...m, needsCredit: needsCredit.has(m.id) })).sort((a, b) => a.cost - b.cost);
+  return json({ default: DEFAULT_MODEL, models });
+}
 const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
 
 const SYSTEM = `You are a packaging designer for small Malaysian sellers. A merchant describes the festive box they want. You choose one of our foldable box structures and design its print artwork. The structure is fixed and printable; you only choose among these:
@@ -55,17 +80,20 @@ export async function POST(request) {
   const n = v => Math.min(400, Math.max(15, +v || 0)) || 90;
   const ctx = `Merchant's request: ${prompt}\n\nProduct size, for fit only (mm): ${n(body.L)} long × ${n(body.W)} wide × ${n(body.H)} high.`;
   list.push(now); hits.set(ip, list);
-  const model = process.env.AI_GATEWAY_MODEL || 'alibaba/qwen4-35b-a3b';
+  const cat = await getCatalog();
+  const model = body.model ? String(body.model) : DEFAULT_MODEL;
+  if (!cat.has(model)) return json({ error: 'That AI model is not available. Pick another one.' }, 400);
+  const maxTokens = Math.min(12000, cat.get(model).max || 12000);
   let last = 'unknown error';
   for (let attempt = 0; attempt < 2; attempt++) {
     try {
       const r = await fetch(GATEWAY, {
         method: 'POST',
         headers: { Authorization: `Bearer ${token}`, 'content-type': 'application/json' },
-        body: JSON.stringify({ model, max_tokens: 12000, temperature: 0.8, messages: [{ role: 'system', content: SYSTEM }, { role: 'user', content: ctx }] })
+        body: JSON.stringify({ model, max_tokens: maxTokens, temperature: 0.8, messages: [{ role: 'system', content: SYSTEM }, { role: 'user', content: ctx }] })
       });
       const j = await r.json().catch(() => ({}));
-      if (!r.ok) { last = j?.error?.message || `gateway ${r.status}`; if (r.status === 401 || r.status === 403 || r.status === 402) break; continue; }
+      if (!r.ok) { last = j?.error?.message || `gateway ${r.status}`; if (/free tier|credit/i.test(last)) { needsCredit.add(model); return json({ error: 'This model needs paid AI Gateway credit. Pick a model marked free.', needsCredit: true, model }, 402); } if (r.status === 401 || r.status === 403 || r.status === 402) break; continue; }
       const d = parse(j.choices?.[0]?.message?.content || '');
       const p = d.palette || {};
       const out = {
@@ -78,7 +106,7 @@ export async function POST(request) {
         emblem_svg: cleanSvg(d.emblem_svg, 9000),
         paper_cut: !!d.paper_cut,
         why: String(d.why || '').slice(0, 300),
-        model
+        model, modelName: cat.get(model).name
       };
       return json(out);
     } catch (e) { last = e.message; }
