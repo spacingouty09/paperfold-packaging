@@ -1,6 +1,6 @@
-# Lipat: festive packaging that folds from one sheet
+# BoxFold AI: festive packaging that folds from one sheet
 
-Lipat lets a small seller type their product's size, **describe the box they want in their own words** (any festival, any style), and get:
+BoxFold AI lets a small seller type their product's size, **describe the box they want in their own words** (any festival, any style), and get:
 
 - a **true-size dieline** (cut, crease, glue and artwork layers) as **PDF, SVG and DXF**, ready for a print shop or cutting table;
 - a **3D preview** that folds the sheet up step by step, with a "see inside" view of the inner trays, liners and supports;
@@ -10,7 +10,7 @@ Built for the ATOX × TAMAPUSC Malaysia AI & MVP Hackathon 2026 (Hi3D special tr
 
 ## The problem
 
-Small Malaysian sellers (kuih, cookies, gifts) need festive packaging for Chinese New Year, Hari Raya, Deepavali and Christmas. Custom boxes need a structural designer to draw a dieline, and stock boxes rarely fit the product. Lipat turns product size into a cuttable one-sheet design with festival artwork in a few seconds.
+Small Malaysian sellers (kuih, cookies, gifts) need festive packaging for Chinese New Year, Hari Raya, Deepavali and Christmas. Custom boxes need a structural designer to draw a dieline, and stock boxes rarely fit the product. BoxFold AI turns product size into a cuttable one-sheet design with festival artwork in a few seconds.
 
 ## Where AI is used
 

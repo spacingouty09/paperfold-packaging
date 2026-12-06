@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Lipat: festive packaging that folds from one sheet</title>
+<title>BoxFold AI: festive packaging that folds from one sheet</title>
 <meta name="description" content="Enter your product size, pick a festival and box style, and get a true-size dieline, a 3D fold-up and your product inside, modelled by Hi3D.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M4 10 16 4l12 6v12l-12 6-12-6z' fill='%23e4002b'/%3E%3Cpath d='M4 10l12 6 12-6M16 16v12' stroke='%23fff' stroke-width='1.6' fill='none' stroke-dasharray='3 2'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -156,7 +156,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 </head>
 <body>
 <header class="nav"><div class="wrap navin">
-  <a class="logo" href="#top" aria-label="Lipat home">Lipat<i>.</i></a>
+  <a class="logo" href="#top" aria-label="BoxFold AI home">BoxFold AI<i>.</i></a>
   <nav aria-label="Sections"><a href="#make">Make a box</a><a href="#hi3d">Hi3D</a><a href="#how">How it works</a></nav>
 </div></header>
 
@@ -308,7 +308,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
   </div>
 </div></section>
 
-<footer class="band foot"><div class="wrap">Lipat, a prototype for the ATOX × TAMAPUSC Malaysia AI &amp; MVP Hackathon 2026. 3D models by <a href="https://www.hi3d.ai" target="_blank" rel="noopener">Hi3D</a>. Artwork is generated in the browser; check every dieline with a test cut before production.</div></footer>
+<footer class="band foot"><div class="wrap">BoxFold AI, a prototype for the ATOX × TAMAPUSC Malaysia AI &amp; MVP Hackathon 2026. 3D models by <a href="https://www.hi3d.ai" target="_blank" rel="noopener">Hi3D</a>. Artwork is generated in the browser; check every dieline with a test cut before production.</div></footer>
 
 <script src="vendor/three.min.js"></script>
 <script src="vendor/OrbitControls.js"></script>
@@ -786,7 +786,7 @@ $('dlpdf').onclick=async()=>{const btn=$('dlpdf');btn.disabled=true;say('copymsg
     const doc=new window.jspdf.jsPDF({unit:'mm',format:[w,h],orientation:w>h?'landscape':'portrait',compress:true});
     const host=document.createElement('div');host.style.cssText='position:absolute;left:-9999px;top:0;width:10px;height:10px;overflow:hidden';host.appendChild(el);document.body.appendChild(host);
     try{await doc.svg(el,{x:0,y:0,width:w,height:h})}finally{host.remove()}
-    doc.setProperties({title:'Dieline '+fname(''),creator:'Lipat'});dl(fname('pdf'),doc.output('blob'));say('copymsg',`PDF saved, ${w.toFixed(0)} × ${h.toFixed(0)} mm page at 100%. Print with no scaling.`)}
+    doc.setProperties({title:'Dieline '+fname(''),creator:'BoxFold AI'});dl(fname('pdf'),doc.output('blob'));say('copymsg',`PDF saved, ${w.toFixed(0)} × ${h.toFixed(0)} mm page at 100%. Print with no scaling.`)}
   catch(e){console.error(e);say('copymsg','PDF could not be made here. Use the SVG instead.')}
   btn.disabled=false};
 

@@ -16,7 +16,7 @@ $('dlpdf').onclick=async()=>{const btn=$('dlpdf');btn.disabled=true;say('copymsg
     const doc=new window.jspdf.jsPDF({unit:'mm',format:[w,h],orientation:w>h?'landscape':'portrait',compress:true});
     const host=document.createElement('div');host.style.cssText='position:absolute;left:-9999px;top:0;width:10px;height:10px;overflow:hidden';host.appendChild(el);document.body.appendChild(host);
     try{await doc.svg(el,{x:0,y:0,width:w,height:h})}finally{host.remove()}
-    doc.setProperties({title:'Dieline '+fname(''),creator:'Lipat'});dl(fname('pdf'),doc.output('blob'));say('copymsg',`PDF saved, ${w.toFixed(0)} × ${h.toFixed(0)} mm page at 100%. Print with no scaling.`)}
+    doc.setProperties({title:'Dieline '+fname(''),creator:'BoxFold AI'});dl(fname('pdf'),doc.output('blob'));say('copymsg',`PDF saved, ${w.toFixed(0)} × ${h.toFixed(0)} mm page at 100%. Print with no scaling.`)}
   catch(e){console.error(e);say('copymsg','PDF could not be made here. Use the SVG instead.')}
   btn.disabled=false};
 
