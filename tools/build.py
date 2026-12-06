@@ -42,3 +42,63 @@ assert "__afterBuild" in script and "__app" in script
 out=head.replace('/*STYLE*/',style+'\n'+css)+body+'\n<script src="vendor/three.min.js"></script>\n<script src="vendor/OrbitControls.js"></script>\n<script src="vendor/GLTFLoader.js"></script>\n<script>\n'+script+'\n</script>\n</body>\n</html>\n'
 open('public/index.html','w').write(out)
 print(len(out))
+
+# ---- Split: landing page (index.html, lantern demo) and the tool (make.html) ----
+def cut(s, a, b=None):
+    i = s.index(a); j = s.index(b, i) if b else len(s); return s[i:j]
+nav_old = cut(body, '<header class="nav">', '<section class="band hero"')
+hero_old = cut(body, '<section class="band hero"', '<section class="band app"')
+app_sheet = cut(body, '<section class="band app"', '<section class="band hi3d"')
+hi3d = cut(body, '<section class="band hi3d"', '<section class="band how"')
+how = cut(body, '<section class="band how"', '<footer')
+foot = cut(body, '<footer')
+viewer = cut(hi3d, '<div class="h3view"', '\n    <div>')
+assert viewer.strip().endswith('</div></div>')
+
+nav_land = nav_old.replace('href="#top"', 'href="./"').replace(
+    '<a href="#make">Make a box</a>', '<a href="make.html">Make your own</a>')
+nav_make = nav_old.replace('href="#top"', 'href="./"').replace(
+    '<a href="#make">Make a box</a><a href="#hi3d">Hi3D</a><a href="#how">How it works</a>',
+    '<a href="./">Home</a><a href="./#hi3d">Hi3D</a><a href="./#how">How it works</a>')
+assert nav_land != nav_old and nav_make != nav_old
+
+hero_text = cut(hero_old, '<p class="eyebrow">', '\n</div></section>')
+hero_text = hero_text.replace('<a class="cta" href="#make">Design my box</a>', '<a class="cta" href="make.html">Make your own box</a>')
+assert 'make.html' in hero_text
+hero_land = ('<section class="band hero land" id="top"><div class="wrap">\n<div class="ltext">\n  ' + hero_text +
+             '\n</div>\n' + viewer.replace('Drag to turn', 'Our lantern box, modelled by Hi3D. Drag to turn') + '\n</div></section>\n\n')
+hi3d_land = hi3d.replace(viewer, '').replace('<div class="h3grid">', '<div class="h3grid solo">')
+cta_band = ('<section class="band ctaband"><div class="wrap">\n  <h2>Your product, your festival, your shape.</h2>\n'
+            '  <p>Describe the box in your own words. Get a true-size dieline, a 3D fold-up and your product inside it.</p>\n'
+            '  <div class="ctas"><a class="cta" href="make.html">Make your own box</a></div>\n</div></section>\n\n')
+make_head = ('<section class="band mkhead" id="top"><div class="wrap">\n  <h1 class="mkt">Make your own box</h1>\n'
+             '  <p class="lede">Type your product size, describe the box, then fold it in 3D and download a print-ready dieline.</p>\n</div></section>\n\n')
+
+split_css = '''
+/* landing vs tool pages */
+.hero.land .h3view{width:100%;max-height:none;margin-top:24px}
+.h3grid.solo{grid-template-columns:minmax(0,1fr);max-width:980px}
+.ctaband{border-top:1px solid var(--line);text-align:center}
+.ctaband h2{font-stretch:112%;font-weight:800;font-size:clamp(24px,3vw,34px);margin:0 0 10px;line-height:1.1}
+.ctaband .ctas{justify-content:center}
+.mkhead{padding-block:22px 6px}
+.mkhead .mkt{font-stretch:112%;font-weight:800;font-size:clamp(26px,3vw,38px);margin:0 0 6px;line-height:1.1}
+.mkhead .lede{margin:0;max-width:70ch}
+@media(min-width:821px){
+  .hero.land .wrap{align-items:center}
+  .hero.land h1{margin-bottom:18px}
+  .hero.land .h3view{margin-top:0;aspect-ratio:1/1;max-height:min(620px,72vh)}
+}
+'''
+start = '/* ---- Hi3D showcase viewer ---- */'
+showcase = extra[extra.index(start):extra.index('/* ---- AI design')]
+land_js = 'const $=id=>document.getElementById(id);\n' + showcase
+landing = (head.replace('/*STYLE*/', style + '\n' + css + split_css) + nav_land + '\n' + hero_land + hi3d_land + how + cta_band + foot +
+           '\n<script src="vendor/three.min.js"></script>\n<script src="vendor/OrbitControls.js"></script>\n<script src="vendor/GLTFLoader.js"></script>\n<script>\n' + land_js + '\n</script>\n</body>\n</html>\n')
+make = out.replace(body, nav_make + '\n' + make_head + app_sheet + foot).replace('/*STYLE*/', '')
+assert make != out
+make = make.replace('</style>', split_css + '</style>', 1)
+make = make.replace('<title>BoxFold AI: festive packaging that folds from one sheet</title>', '<title>Make your own box · BoxFold AI</title>')
+open('public/index.html', 'w').write(landing)
+open('public/make.html', 'w').write(make)
+print('landing', len(landing), 'make', len(make))
