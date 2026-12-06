@@ -35,13 +35,19 @@ STRUCTURE. Use "custom" for almost everything; it builds the shape from these pa
 - body: a straight prism with "sides" walls (3 to 12; 4 = square, 6 = hexagon, 8 or more looks round). "body_height_ratio" = body height / body width (0.4 squat to 3.2 very tall). The product always fits; a taller ratio adds height above it.
 - top: "cone" (pointed roof or nose cone: rocket, tower, tent, tree, pagoda tip, gem), "petal" (rounded petals that close like a flower bud or pumpkin), or "low" (shallow pyramid, almost flat). "top_height_ratio" = cone height / body width (0.25 to 3; a rocket nose is about 0.8 to 1.5).
 - fins: 0, 3, 4 or 6 fins glued on the body corners, reaching below the base so the box stands on them (rockets, darts, arrows). "fin_size" 0.2 to 0.8.
-Map the requested object to the closest silhouette with these parts. Examples: rocket = 6 to 8 sides, body_height_ratio 2 to 2.8, cone top 1 to 1.4, 3 or 4 fins. Pagoda or tower = 6 or 8 sides, tall body, cone top. Pumpkin or flower bud = 8 to 10 sides, ratio 0.7, petal top. Gem or crystal = 6 sides, ratio 0.6, cone top 0.5. Gift box = 4 sides, low top.
+Map the requested object to the closest silhouette with these parts. Examples: rocket = 6 to 8 sides, body_height_ratio 2 to 2.8, cone top 1 to 1.4, 3 or 4 fins, tuck_lock base, no hang, cradle (one item) or trays (sweets). Pagoda or tower = 6 or 8 sides, tall body, cone top. Pumpkin or flower bud = 8 to 10 sides, ratio 0.7, petal top. Gem or crystal = 6 sides, ratio 0.6, cone top 0.5. Gift box = 4 sides, low top.
+STRUCTURAL DETAILS. A real box needs connection parts, not just a silhouette. Our engine always adds the glue flap (糊口) that closes the ring of walls, and on a cone or low top it adds a zip tab (glue tab) on every top panel so the point closes cleanly. You choose the rest with these rules:
+- "closure": how the base opens and shuts. "tuck_lock" (preferred, use it by default) = a tuck flap (插舌) on the base whose narrow end is a lock tab (卡舌) that pokes through a lock slot (卡槽) cut in the opposite wall, so the merchant can open and close it with no glue. Use "glue" only when the box should be sealed for good (tamper-proof food, a one-way gift, a heavy product over about 1 kg, or a petal/pumpkin top that already opens at the top): the base then gets glue tabs (粘片) that fold up inside the walls.
+- "hang": true only for things that hang (lanterns, ornaments, Christmas baubles, charms, wind chimes). It adds Ø5 mm cord holes (穿绳孔) on the centre line of the base and every tray, a washer (垫片) glued inside the base so the knot cannot tear through, and a small opening at the tip for the cord. Otherwise false (a rocket, gem or tower stands, it does not hang).
+- "inner": what holds the product. "trays" = a floor with fold-up tray side walls (托盘侧墙), best for several small items (cookies, kuih, chocolates, macarons) or any hanging box; "tiers": 2 stacks two trays when the box is tall and the items are flat, else 1. "cradle" = a fold-down-leg cradle plus a wall liner, best for one item (a bottle, jar, candle, toy, perfume). "none" only for a very light single item that fills the box.
+- Paper-cut windows (剪纸窗花): set "paper_cut" true only when showing the product helps and it is not loose powder or liquid; the engine keeps them on plain walls, away from folds, print and the lock slot.
+- "fins" add separate fin pieces with their own glue tabs; use them only for rockets, darts, arrows or similar.
 Only use the fixed styles when the request clearly is one: "lantern" (8-sided hanging Chinese lantern with cord, tassel and cookie trays) or "tuck" (plain rectangular carton). "pumpkin" is the fixed 8-sided petal box.
 ARTWORK. The merchant's request is the only source for the theme, colours, motifs and greeting. Make the artwork support the shape: for a rocket, a porthole or rocket emblem on the front, stars as the pattern, a contrasting nose cone (the cone is printed in the accent colour). Use the product size only to check fit.
 Reply with ONLY a JSON object, no prose, with exactly these keys:
 {"name": short design name (max 32 chars),
  "style": "custom" | "lantern" | "pumpkin" | "tuck",
- "shape": {"sides": 3-12, "body_height_ratio": number, "top": "cone" | "petal" | "low", "top_height_ratio": number, "fins": 0 | 3 | 4 | 6, "fin_size": number} (required when style is "custom"),
+ "shape": {"sides": 3-12, "body_height_ratio": number, "top": "cone" | "petal" | "low", "top_height_ratio": number, "fins": 0 | 3 | 4 | 6, "fin_size": number, "closure": "tuck_lock" | "glue", "hang": true | false, "inner": "trays" | "cradle" | "none", "tiers": 1 | 2} (required when style is "custom"),
  "palette": {"bg": main panel colour, "bg2": lighter shade of bg for gradients, "accent": metallic/contrast colour for trims and motifs, "ink": text colour that reads on bg},
  "greeting": greeting or tagline printed on the sides (max 28 chars, in the language the merchant used or the festival's usual greeting),
  "glyph": 0-2 characters for a fallback emblem (e.g. "福", "☾", "✺") or "",
@@ -70,7 +76,8 @@ const num = (v, lo, hi, dflt) => { v = +v; return Number.isFinite(v) ? Math.min(
 function cleanShape(x) {
   x = x && typeof x === 'object' ? x : {};
   return { sides: Math.round(num(x.sides, 3, 12, 6)), body_height_ratio: num(x.body_height_ratio, 0.4, 3.2, 1), top: ['cone', 'petal', 'low'].includes(x.top) ? x.top : 'cone',
-    top_height_ratio: num(x.top_height_ratio, 0.25, 3, 1), fins: [0, 3, 4, 6].includes(+x.fins) ? +x.fins : 0, fin_size: num(x.fin_size, 0.2, 0.8, 0.35) };
+    top_height_ratio: num(x.top_height_ratio, 0.25, 3, 1), fins: [0, 3, 4, 6].includes(+x.fins) ? +x.fins : 0, fin_size: num(x.fin_size, 0.2, 0.8, 0.35),
+    closure: x.closure === 'glue' ? 'glue' : 'tuck_lock', hang: x.hang === true || x.hang === 'true', inner: ['trays', 'cradle', 'none'].includes(x.inner) ? x.inner : 'cradle', tiers: +x.tiers === 2 ? 2 : 1 };
 }
 function parse(text) {
   const m = text.match(/\{[\s\S]*\}/);
