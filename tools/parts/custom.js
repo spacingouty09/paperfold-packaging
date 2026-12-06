@@ -17,6 +17,7 @@ function profileOf(S){
   m=Math.max(...sm.map(p=>p[0]))||1;return sm.slice(0,22).map(p=>[p[0]/m,p[1]/m]);
 }
 function geomCustom(L,W,H,sup,tb=0,pcut=false,S={}){
+  if(POLY_SOLIDS.includes(S.solid)){const G=geomPoly(L,W,H,sup,tb,S);if(G)return G}
   const N=Math.round(Math.min(16,Math.max(3,+S.sides||8))),C=Math.PI/N,tn=Math.tan(C);
   const closure=S.closure==='glue'?'glue':'tuck_lock',hang=!!S.hang;let inner=['cradle','trays','none'].includes(S.inner)?S.inner:'cradle';
   if(hang&&inner==='cradle')inner='trays';const tiers=+S.tiers===2?2:1;if(inner==='none')sup=false;
@@ -120,6 +121,7 @@ function geomCustom(L,W,H,sup,tb=0,pcut=false,S={}){
   return finish(G,sup,{plat,legH:Math.min(H*.25,20),floor:[s/2,floorY,-a]});
 }
 function paintCustom(G,th,brand,prod){
+  if(G.poly)return paintPoly(G,th,brand,prod);
   const k=Math.min(2048/G.SW,2048/G.SH,8),cv=document.createElement('canvas');cv.width=Math.round(G.SW*k);cv.height=Math.round(G.SH*k);
   const c=cv.getContext('2d');c.scale(k,k);const lt=th.bg2,dk=th.bg,{s,T,B,H,x0,N}=G;
   const path=p=>{c.beginPath();p.poly.forEach((q,i)=>i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]));c.closePath()};
@@ -178,6 +180,7 @@ function themedCut(list,cx,cy,w,h){const iw=w-16,ih=h-16,gap=5;if(iw<10||ih<10)r
 /* numbered callouts and zoomed details for AI custom shapes, same numbering as the lantern:
    1 glue flap, 2 glue tabs, 3 tuck flap + lock tab, 4 lock slot, 5 cord holes, 6 washer, 7 tray side walls, 8 paper-cut windows, 9 fins */
 function notesCustom(G){
+  if(G.poly)return notesPoly(G);
   const pc=id=>G.P.find(p=>p.id===id),box=ps=>{const q=ps.flatMap(p=>p.poly);const X=q.map(v=>v[0]),Y=q.map(v=>v[1]);return [Math.min(...X),Math.min(...Y),Math.max(...X),Math.max(...Y)]},
     cen=p=>{const b=box([p]);return [(b[0]+b[2])/2,(b[1]+b[3])/2]},vb=(b,m)=>[b[0]-m,b[1]-m,b[2]-b[0]+2*m,b[3]-b[1]+2*m];
   const marks=[],add=(n,to,dx,dy)=>marks.push({n,to,at:[to[0]+dx,to[1]+dy]}),det=[],{s,x0,T,B,N}=G;
@@ -203,6 +206,7 @@ function notesCustom(G){
   return {marks,det};
 }
 function customAsm(G,NO){
+  if(G.poly)return polyAsm(G,NO);
   const keys=[[1,'Glue flap (糊口)',`glued inside panel ${G.N} at the factory to close the ring.`]];
   const zts=G.P.filter(p=>/^z[ud]/.test(p.id)).length,bts=G.nbt,fts=G.P.filter(p=>/^ftab/.test(p.id)).length;
   if(zts||bts||fts)keys.push([2,'Glue tabs (粘片), hatched',[zts?`${zts} zip tabs join the shaped panels`:'',bts?`${bts} tabs fix the base`:'',fts?`${fts} tabs fix the fins`:''].filter(Boolean).join(', ')+'.']);

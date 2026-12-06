@@ -37,6 +37,8 @@ STRUCTURE. Use "custom" for almost everything. You design the 3D shape yourself,
 - Check the proportions before you answer: the last height divided by 2 is how many times taller than wide the finished object is. Match the real object, not the product size (the engine fits the box around the product by scaling the whole silhouette): a ball or globe is about 1 (last height about 2, widest exactly halfway up), an egg about 1.3, a pumpkin 0.7 to 0.9, a bottle or tower 2 to 4, a rocket 2.5 to 4 with most of that in the straight body. A ball that comes out taller than wide reads as an egg; fix the heights if the ratio is off.
 - The bottom half_width must be at least 0.3 so the box stands on a flat base; if the object is round at the bottom, cut it flat there.
 - Worked example of the method (an hourglass, not a template): [[0.8,0],[0.5,0.5],[0.3,1],[0.5,1.5],[0.8,2],[0.8,2.1]] with 10 sides.
+- Faceted objects: some real objects are not a turned silhouette at all but a closed solid made of flat polygon faces. For those, set "solid" and the engine builds that exact solid from its real faces (each face a panel, glue tabs on the edges, a tuck-lock lid) and ignores profile and sides. First count the faces of the real object, then pick the solid with the same faces; if none matches, leave "solid" as "none" and draw a profile. Solids: "cube" (6 squares), "octahedron" (8 triangles), "dodecahedron" (12 pentagons), "icosahedron" (20 triangles), "truncated_octahedron" (6 squares + 8 hexagons), "cuboctahedron" (8 triangles + 6 squares), "rhombicuboctahedron" (8 triangles + 18 squares), "icosidodecahedron" (20 triangles + 12 pentagons), "truncated_icosahedron" (12 pentagons + 20 hexagons). A smooth object (an egg, a bottle, a vase, a fruit) is never a solid: draw its profile.
+- "face_colors" (only with a solid): colour the faces by their number of sides the way the real object is coloured, as {"<sides>": "#rrggbb"}, e.g. {"5": "#151515", "6": "#ffffff"} gives every pentagon one colour and every hexagon another. Without it the most common face gets bg2 and the rest the accent. Every face edge is printed as a seam line. With a solid, use "inner": "cradle" when the product is a box: it holds the product in the middle of the solid, so the solid can be much smaller.
 - "fins" (0, 3, 4 or 6) add separate fin pieces glued on the corners; use them only when the object really has fins or legs. "fin_size" 0.2 to 0.8.
 Only use the fixed styles when the request clearly is one: "lantern" (8-sided hanging Chinese lantern with cord, tassel and cookie trays) or "tuck" (plain rectangular carton). Draw everything else, pumpkins included, as "custom".
 STRUCTURAL DETAILS. A real box needs connection parts, not just a silhouette. Our engine always adds the glue flap (糊口) that closes the ring of panels, and zip tabs (glue tabs) between the shaped panels above and below the widest band so curves and points close cleanly. You choose the rest with these rules:
@@ -50,7 +52,7 @@ ARTWORK. The merchant's request is the only source for the theme, colours, motif
 Reply with ONLY a JSON object, no prose, with exactly these keys:
 {"name": short design name (max 32 chars),
  "style": "custom" | "lantern" | "pumpkin" | "tuck",
- "shape": {"sides": 3-16, "profile": [[half_width, height], ...], "fins": 0 | 3 | 4 | 6, "fin_size": number, "closure": "tuck_lock" | "glue", "hang": true | false, "inner": "trays" | "cradle" | "none", "tiers": 1 | 2, "print": "scatter" | "markings", "print_scale": number} (required when style is "custom"),
+ "shape": {"solid": "none" or one of the solids above, "face_colors": {"<sides>": "#rrggbb"} or {}, "sides": 3-16, "profile": [[half_width, height], ...], "fins": 0 | 3 | 4 | 6, "fin_size": number, "closure": "tuck_lock" | "glue", "hang": true | false, "inner": "trays" | "cradle" | "none", "tiers": 1 | 2, "print": "scatter" | "markings", "print_scale": number} (required when style is "custom"),
  "palette": {"bg": main panel colour, "bg2": lighter shade of bg for gradients, "accent": metallic/contrast colour for trims and motifs, "ink": text colour that reads on bg},
  "greeting": greeting or tagline printed on the sides (max 28 chars, in the language the merchant used or the festival's usual greeting),
  "glyph": 0-2 characters for a fallback emblem (e.g. "福", "☾", "✺") or "",
@@ -81,9 +83,20 @@ function cleanProfile(p) {
   const out = p.filter(q => Array.isArray(q) && q.length >= 2 && Number.isFinite(+q[0]) && Number.isFinite(+q[1])).slice(0, 14).map(q => [Math.min(5, Math.max(0, +q[0])), Math.min(20, Math.max(0, +q[1]))]);
   return out.length >= 2 ? out : undefined;
 }
+const SOLIDS = ['cube', 'octahedron', 'dodecahedron', 'icosahedron', 'truncated_octahedron', 'cuboctahedron', 'rhombicuboctahedron', 'icosidodecahedron', 'truncated_icosahedron'];
+function cleanFaceColors(c) {
+  const out = {};
+  if (c && typeof c === 'object') for (const [k, v] of Object.entries(c)) {
+    let h = String(v).trim();
+    if (/^#[0-9a-f]{3}$/i.test(h)) h = '#' + [...h.slice(1)].map(d => d + d).join('');
+    if (/^(3|4|5|6|8|10)$/.test(k) && /^#[0-9a-f]{6}$/i.test(h)) out[k] = h;
+  }
+  return out;
+}
 function cleanShape(x) {
   x = x && typeof x === 'object' ? x : {};
-  return { sides: Math.round(num(x.sides, 3, 16, 8)), profile: cleanProfile(x.profile), body_height_ratio: num(x.body_height_ratio, 0.4, 3.2, 1), top: ['cone', 'petal', 'low'].includes(x.top) ? x.top : 'cone',
+  const solid = String(x.solid || '').trim().toLowerCase().replace(/[\s-]+/g, '_');
+  return { solid: SOLIDS.includes(solid) ? solid : 'none', face_colors: cleanFaceColors(x.face_colors), sides: Math.round(num(x.sides, 3, 16, 8)), profile: cleanProfile(x.profile), body_height_ratio: num(x.body_height_ratio, 0.4, 3.2, 1), top: ['cone', 'petal', 'low'].includes(x.top) ? x.top : 'cone',
     top_height_ratio: num(x.top_height_ratio, 0.25, 3, 1), fins: [0, 3, 4, 6].includes(+x.fins) ? +x.fins : 0, fin_size: num(x.fin_size, 0.2, 0.8, 0.35),
     closure: x.closure === 'glue' ? 'glue' : 'tuck_lock', hang: x.hang === true || x.hang === 'true', inner: ['trays', 'cradle', 'none'].includes(x.inner) ? x.inner : 'cradle', tiers: +x.tiers === 2 ? 2 : 1,
     print: x.print === 'markings' ? 'markings' : 'scatter', print_scale: num(x.print_scale, 0.4, 2, 1) };

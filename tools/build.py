@@ -2,7 +2,7 @@ import re,io
 src=open('tools/prototype.html').read().split('\n')
 style='\n'.join(src[5:69])   # inside <style> lines 6..69
 script='\n'.join(src[163:619])
-head=open('tools/parts/head.html').read(); body=open('tools/parts/body.html').read(); extra=open('tools/parts/custom.js').read()+'\n'+open('tools/parts/extra.js').read(); css=open('tools/parts/extra.css').read()
+head=open('tools/parts/head.html').read(); body=open('tools/parts/body.html').read(); extra=open('tools/parts/custom.js').read()+'\n'+open('tools/parts/poly.js').read()+'\n'+open('tools/parts/extra.js').read(); css=open('tools/parts/extra.css').read()
 # wiring changes
 import re as _r
 script='\n'.join(l for l in script.split('\n') if not l.startswith("$('copydxf').onclick"))
@@ -19,7 +19,11 @@ old_e="function emblem(c,th,x,y,r){c.save();c.translate(x,y);"
 new_e=old_e+"if(th.emblemImg){c.fillStyle=th.gold;c.beginPath();c.arc(0,0,r*.95,0,7);c.fill();c.fillStyle=th.bg;c.beginPath();c.arc(0,0,r*.86,0,7);c.fill();c.save();c.beginPath();c.arc(0,0,r*.86,0,7);c.clip();c.drawImage(th.emblemImg,-r*.8,-r*.8,r*1.6,r*1.6);c.restore();c.restore();return}"
 assert old_e in script; script=script.replace(old_e,new_e)
 # custom AI shapes
-R2=[("G=pk?geomPumpkin(","G=sty==='custom'?geomCustom(L,W,H,sup,tb,$('pcut').checked,customSpec||{}):pk?geomPumpkin("),
+R2=[("o.position.lerpVectors(d.flat,d.to,t1);o.position.y=t<.6?lerp(d.flat.y,top,t1):lerp(top,d.to.y,t2);",
+  "if(f.up){const hi=d.to.clone().addScaledVector(new THREE.Vector3(...f.up),G.clear);if(t<.6)o.position.lerpVectors(d.flat,hi,t1);else o.position.lerpVectors(hi,d.to,t2)}else{o.position.lerpVectors(d.flat,d.to,t1);o.position.y=t<.6?lerp(d.flat.y,top,t1):lerp(top,d.to.y,t2)}"),
+ ("  root.position.set(-lerp(G.fl[0],G.fc[0],e),-lerp(G.fl[1],G.fc[1],e),-lerp(G.fl[2],G.fc[2],e));",
+  "  root.position.set(-lerp(G.fl[0],G.fc[0],e),-lerp(G.fl[1],G.fc[1],e),-lerp(G.fl[2],G.fc[2],e));\n  if(G.q3){const r=G.q3,q=new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().set(r[0][0],r[0][1],r[0][2],0,r[1][0],r[1][1],r[1][2],0,r[2][0],r[2][1],r[2][2],0,0,0,0,1)),qe=new THREE.Quaternion().slerp(q,e);root.quaternion.copy(qe);root.position.applyQuaternion(qe)}else root.quaternion.set(0,0,0,1);"),
+ ("G=pk?geomPumpkin(","G=sty==='custom'?geomCustom(L,W,H,sup,tb,$('pcut').checked,customSpec||{}):pk?geomPumpkin("),
  ("const cv=(pk?paintPumpkin:ln?paintLantern:paint)(","const cv=(sty==='custom'?paintCustom:pk?paintPumpkin:ln?paintLantern:paint)(")]
 for a,b in R2:
     assert script.count(a)==1,a; script=script.replace(a,b)
