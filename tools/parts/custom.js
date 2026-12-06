@@ -109,7 +109,7 @@ function geomCustom(L,W,H,sup,tb=0,pcut=false,S={}){
     fc:[s/2,(topY+floorY-ext)/2,-a],dim:[2*a/Math.cos(C)+(nf?2*a:0),2*a/Math.cos(C),topY-floorY+ext],packY:SH-2,
     steps:[`Fold the ${N} walls, glue the seam`,(e>0?'Fold the lower panels in, ':'')+(baseClosure==='glue'?`fold the base up, glue its ${nbt} tabs`:'close the base: tuck flap in, lock tab through the slot'),innerStep,
       (K-1>e?`Fold the upper panels in${ztN?', glue the zip tabs':''}`:'Fold the top')+(lid?(lidClosure==='glue'?', glue the lid shut':', close the lid: lock tab through the slot'):''),nf?`Glue on the ${nf} fins`:'Done'],
-    tb,a0,greetW,brandW,shape,size:`${(2*a0).toFixed(0)} × ${(Hp).toFixed(0)}`,sizeL:`${shape}; product space across × tall, mm (fits ${L.toFixed(0)}×${W.toFixed(0)} footprint)`};
+    tb,a0,greetW,brandW,shape,surf:{mk:S.print==='markings',sc:Math.min(2,Math.max(.4,+S.print_scale||1)),trim:S.trim===true||(S.trim!==false&&S.print!=='markings')},size:`${(2*a0).toFixed(0)} × ${(Hp).toFixed(0)}`,sizeL:`${shape}; product space across × tall, mm (fits ${L.toFixed(0)}×${W.toFixed(0)} footprint)`};
   G.steps[1]=G.steps[1][0].toUpperCase()+G.steps[1].slice(1);
   if(!nf)G.steps.pop();
   if(hang){G.steps.push('Thread the cord up through every hole and out of the tip, knot it under the base');G.deco={top:[s/2,topY,-a],bot:[s/2,floorY-ext,-a],r:4,cord:topY-floorY}}
@@ -123,18 +123,32 @@ function paintCustom(G,th,brand,prod){
   const k=Math.min(2048/G.SW,2048/G.SH,8),cv=document.createElement('canvas');cv.width=Math.round(G.SW*k);cv.height=Math.round(G.SH*k);
   const c=cv.getContext('2d');c.scale(k,k);const lt=th.bg2,dk=th.bg,{s,T,B,H,x0,N}=G;
   const path=p=>{c.beginPath();p.poly.forEach((q,i)=>i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]));c.closePath()};
+  const SF=G.surf||{},mk=SF.mk,d=s*(SF.sc||1),yEq=(T+B)/2,colOf=id=>{const m=/^p(\d+)$/.exec(id)||/^[ud]\d+_(\d+)$/.exec(id);return m?+m[1]:-1};
+  // markings: the AI's tile is the object's own surface (a ball's patches, a fruit's stripes), so it is printed solid and laid out like a globe:
+  // rows every d from the widest band, tiles on each panel's centre line in even rows and on the seams in odd rows; panel width w(y) sets the spacing
+  const cols={};if(mk)for(const p of G.P){const i=colOf(p.id);if(i>=0)(cols[i]=cols[i]||[]).push(p.poly)}
+  const wAt=(poly,y)=>{const xs=[];for(let k=0;k<poly.length;k++){const a=poly[k],b=poly[(k+1)%poly.length];if((y-a[1])*(y-b[1])<=0&&a[1]!==b[1])xs.push(a[0]+(b[0]-a[0])*(y-a[1])/(b[1]-a[1]))}return xs.length>1?Math.max(...xs)-Math.min(...xs):0};
+  const colW=(i,y)=>{let best=0,bd=1e9;for(const q of cols[i]||[]){const ys=q.map(v=>v[1]),lo=Math.min(...ys),hi=Math.max(...ys),yy=Math.min(hi,Math.max(lo,y)),dd=Math.abs(yy-y);const w=wAt(q,yy);if(w>0&&(dd<bd||(dd===bd&&w>best))){bd=dd;best=w}}return best};
+  const tile=(x,y,r,a)=>{if(r<.8)return;if(th.patternImg){c.save();c.translate(x,y);c.rotate(a);c.drawImage(th.patternImg,-r,-r,2*r,2*r);c.restore()}else motif(c,th,x,y,r*.8,a)};
+  const markings=(p,i)=>{const ys=p.poly.map(q=>q[1]),dy=d*.866,y0=Math.min(...ys)-d,y1=Math.max(...ys)+d,xc=x0+i*s+s/2;
+    for(let j=Math.floor((y0-yEq)/dy);yEq+j*dy<=y1;j++){const y=yEq+j*dy,w=colW(i,y);if(w<2)continue;const dw=(colW(i,y+1)-colW(i,y-1))/2;
+      // tiles about one tile apart around the ring: every st-th panel, st a divisor of N so the ring closes evenly; odd rows shift half a step (a hex lattice)
+      let st=1;for(let k=1;k<=N;k++)if(N%k===0&&Math.abs(k*w-d)<Math.abs(st*w-d))st=k;const r=d/2*Math.min(1,st*w/d),o=(j&1)?st/2:0,U=Math.ceil(r/w)+1;if(r<d*.22)continue;
+      for(let h=-2*U;h<=2*U;h++){const u=h/2,t=i+u-o,m=((t%st)+st)%st;if(Math.min(m,st-m)>1e-6)continue;tile(xc+u*w,y,r,-Math.atan(u*dw))}}};
   for(const p of G.P){if(p.insert!==undefined)continue;path(p);
     if(p.id==='glue'||p.glue){c.fillStyle='#d9cdb8';c.fill();continue}
+    if(mk&&(p.id==='base'||p.id==='lid'||p.id==='tuck')){c.fillStyle=lt;c.fill();if(p.id!=='tuck'){const cx=p.poly.reduce((t,q)=>t+q[0],0)/p.poly.length,cy=p.poly.reduce((t,q)=>t+q[1],0)/p.poly.length,ir=Math.min(...p.poly.map(q=>Math.hypot(q[0]-cx,q[1]-cy)));c.save();path(p);c.clip();tile(cx,cy,Math.min(d/2,ir*.95),0);c.restore()}continue}
     const xs=p.poly.map(q=>q[0]),ys=p.poly.map(q=>q[1]),xa=Math.min(...xs),xb=Math.max(...xs),gr=c.createLinearGradient(xa,0,xb,0);
     if(p.fin){gr.addColorStop(0,th.gold);gr.addColorStop(1,dk);c.fillStyle=gr;c.fill();c.save();path(p);c.clip();c.strokeStyle=th.ink;c.globalAlpha=.5;c.lineWidth=1.2;c.stroke();c.restore();continue}
     if(p.id==='base'||p.id==='lid'||p.id==='tuck'){c.fillStyle=dk;c.fill();continue}
     gr.addColorStop(0,dk);gr.addColorStop(.5,lt);gr.addColorStop(1,dk);c.fillStyle=gr;c.fill();
+    if(mk&&colOf(p.id)>=0){c.save();path(p);c.clip();markings(p,colOf(p.id));c.restore();continue}
     if(/^(p\d|u|d)/.test(p.id)){c.save();path(p);c.clip();c.globalAlpha=.2;const unit=Math.max(8,s/3),cx=(xa+xb)/2;for(let y=Math.min(...ys)+unit/2;y<Math.max(...ys);y+=unit*1.2)motif(c,th,cx+((y/unit|0)%2?-s/4:s/4),y,unit*.32,0);c.globalAlpha=1;
-      const bw=Math.max(1.2,s*.03);c.fillStyle=th.gold;if(/^p\d/.test(p.id)){c.fillRect(xa,T,s,bw);c.fillRect(xa,B-bw,s,bw)}c.restore()}
+      const bw=Math.max(1.2,s*.03);c.fillStyle=th.gold;if(SF.trim!==false&&/^p\d/.test(p.id)){c.fillRect(xa,T,s,bw);c.fillRect(xa,B-bw,s,bw)}c.restore()}
   }
   cutOutline(c,G,th.gold);
-  const cx=x0+s/2,er=Math.min(s*.42,H*.32);emblem(c,th,cx,T+H*.42,er);
-  if(H>er*2.9)text(c,brand,cx,T+H*.42+er*1.25,s*.9,Math.min(s*.13,H*.08),th.ink,800);
+  const cx=x0+s/2,er=Math.min(s*.42,H*.32);if(!mk)emblem(c,th,cx,T+H*.42,er);
+  if(!mk&&H>er*2.9)text(c,brand,cx,T+H*.42+er*1.25,s*.9,Math.min(s*.13,H*.08),th.ink,800);
   const side=(i,str,col,sz)=>{const x=x0+i*s+s/2;c.save();c.translate(x,T+H/2);c.rotate(-Math.PI/2);text(c,str,0,0,H*.85,sz,col,800);c.restore()};
   G.greetW.forEach(i=>{if(i!==G.brandW)side(i,th.greet,th.gold,Math.min(s*.2,H*.12))});
   if(G.brandW>0){const xb=x0+G.brandW*s+s/2;c.save();c.translate(xb,T+H/2);c.rotate(-Math.PI/2);text(c,brand,0,-s*.12,H*.85,Math.min(s*.18,H*.1),th.ink,800);text(c,prod,0,s*.16,H*.85,Math.min(s*.1,H*.07),th.ink,400);c.restore()}
