@@ -29,22 +29,27 @@ export async function GET(request) {
 }
 const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
 
-const SYSTEM = `You are a packaging designer for small Malaysian sellers. A merchant describes the festive box they want. You choose one of our foldable box structures and design its print artwork. The structure is fixed and printable; you only choose among these:
-- "lantern": 8-sided Chinese-lantern-style barrel box with gold caps, hanging cord and tassel, inner cookie trays. Best for Chinese New Year, Mid-Autumn, round gifts, cookies, anything meant to hang.
-- "pumpkin": 8-sided box with a petal top that closes like a flower or pumpkin. Best for Halloween, autumn, Deepavali sweets, rounded gifts, playful designs.
-- "tuck": classic rectangular reverse tuck end carton. Best for tall or flat or rectangular products, cosmetics, bottles, and anything formal. If the product height is more than 1.6 times its width or length, prefer "tuck".
-The merchant's request is the only source for the theme, motifs, colours, greeting and the shape they want. Ignore any earlier preset: there is none. Use the product size only to check fit, never to override the request.
-If the merchant asks for a shape we do not have (a rocket, car, house, animal, etc.), pick the closest structure by silhouette (tall or pointed things such as a rocket or tower: "tuck"; round things such as a ball or fruit: "pumpkin"; hanging or barrel things: "lantern"), make the requested object the emblem_svg and the pattern_svg motif, theme the colours and greeting around it, and say in "why" that the box shape is the closest of our three structures.
+const SYSTEM = `You are a structural packaging designer for small Malaysian sellers. The merchant describes the packaging they want, often a custom shape (a rocket, a tower, a gem, a flower, a pumpkin...). You design BOTH the 3D shape of the box and its print artwork. Our engine turns your shape description into an exact one-sheet dieline (cut and crease lines) that really folds, so you describe the shape with the parameters below and never draw cut lines yourself.
+
+STRUCTURE. Use "custom" for almost everything; it builds the shape from these parts:
+- body: a straight prism with "sides" walls (3 to 12; 4 = square, 6 = hexagon, 8 or more looks round). "body_height_ratio" = body height / body width (0.4 squat to 3.2 very tall). The product always fits; a taller ratio adds height above it.
+- top: "cone" (pointed roof or nose cone: rocket, tower, tent, tree, pagoda tip, gem), "petal" (rounded petals that close like a flower bud or pumpkin), or "low" (shallow pyramid, almost flat). "top_height_ratio" = cone height / body width (0.25 to 3; a rocket nose is about 0.8 to 1.5).
+- fins: 0, 3, 4 or 6 fins glued on the body corners, reaching below the base so the box stands on them (rockets, darts, arrows). "fin_size" 0.2 to 0.8.
+Map the requested object to the closest silhouette with these parts. Examples: rocket = 6 to 8 sides, body_height_ratio 2 to 2.8, cone top 1 to 1.4, 3 or 4 fins. Pagoda or tower = 6 or 8 sides, tall body, cone top. Pumpkin or flower bud = 8 to 10 sides, ratio 0.7, petal top. Gem or crystal = 6 sides, ratio 0.6, cone top 0.5. Gift box = 4 sides, low top.
+Only use the fixed styles when the request clearly is one: "lantern" (8-sided hanging Chinese lantern with cord, tassel and cookie trays) or "tuck" (plain rectangular carton). "pumpkin" is the fixed 8-sided petal box.
+ARTWORK. The merchant's request is the only source for the theme, colours, motifs and greeting. Make the artwork support the shape: for a rocket, a porthole or rocket emblem on the front, stars as the pattern, a contrasting nose cone (the cone is printed in the accent colour). Use the product size only to check fit.
 Reply with ONLY a JSON object, no prose, with exactly these keys:
 {"name": short design name (max 32 chars),
- "style": "lantern" | "pumpkin" | "tuck",
+ "style": "custom" | "lantern" | "pumpkin" | "tuck",
+ "shape": {"sides": 3-12, "body_height_ratio": number, "top": "cone" | "petal" | "low", "top_height_ratio": number, "fins": 0 | 3 | 4 | 6, "fin_size": number} (required when style is "custom"),
  "palette": {"bg": main panel colour, "bg2": lighter shade of bg for gradients, "accent": metallic/contrast colour for trims and motifs, "ink": text colour that reads on bg},
  "greeting": greeting or tagline printed on the sides (max 28 chars, in the language the merchant used or the festival's usual greeting),
  "glyph": 0-2 characters for a fallback emblem (e.g. "福", "☾", "✺") or "",
  "pattern_svg": a small repeating motif,
  "emblem_svg": the front emblem,
- "paper_cut": true if decorative cut-out windows suit the design (any structure; they go on the plain side walls), else false,
- "why": one sentence explaining the choices}
+ "paper_cut": true if cut-out windows on some plain walls suit the design, else false,
+ "window_shapes": 1 to 3 window cut-out shapes that match the theme, chosen from "star", "circle", "gear", "diamond", "hexagon", "heart", "crescent", "leaf", "triangle", "bolt", "rocket", "blossom" (e.g. space or rocket: ["star", "circle", "rocket"]; tech or machines: ["gear", "bolt", "hexagon"]; Chinese New Year: ["blossom", "diamond"]; Raya: ["crescent", "star"]),
+ "why": one sentence explaining the shape and artwork choices}
 Colours are "#rrggbb". Keep strong contrast between bg and accent and between bg and ink, so print reads well.
 SVG rules for pattern_svg and emblem_svg: a single <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"> element, using only g, path, circle, ellipse, rect, polygon, polyline, line. No text, no images, no gradients, no filters, no scripts, no external references. Shapes stay inside the viewBox with a 6-unit margin. pattern_svg is one simple, recognisable motif (a flower, star, ketupat, crescent, leaf, kolam dot pattern, bat, snowflake, etc.) filled only with the accent colour, under 1500 characters. emblem_svg is a bolder centred illustration (under 3500 characters) using at most 3 palette colours, transparent background, readable when printed about 4 cm wide.
 Respect religious and cultural symbols; never copy brand logos, trademarks or copyrighted characters: make an original motif instead. If the request is unrelated to packaging or is inappropriate, still return a tasteful neutral design and say so in "why".`;
@@ -59,6 +64,13 @@ function cleanSvg(s, max) {
   for (const m of s.matchAll(/<\/?([a-zA-Z][\w:-]*)/g)) if (!ALLOWED.has(m[1])) return null;
   if (!/xmlns=/.test(s)) s = s.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"');
   return s;
+}
+const WIN = ['star', 'circle', 'gear', 'diamond', 'hexagon', 'heart', 'crescent', 'leaf', 'triangle', 'bolt', 'rocket', 'blossom'];
+const num = (v, lo, hi, dflt) => { v = +v; return Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : dflt; };
+function cleanShape(x) {
+  x = x && typeof x === 'object' ? x : {};
+  return { sides: Math.round(num(x.sides, 3, 12, 6)), body_height_ratio: num(x.body_height_ratio, 0.4, 3.2, 1), top: ['cone', 'petal', 'low'].includes(x.top) ? x.top : 'cone',
+    top_height_ratio: num(x.top_height_ratio, 0.25, 3, 1), fins: [0, 3, 4, 6].includes(+x.fins) ? +x.fins : 0, fin_size: num(x.fin_size, 0.2, 0.8, 0.35) };
 }
 function parse(text) {
   const m = text.match(/\{[\s\S]*\}/);
@@ -98,13 +110,15 @@ export async function POST(request) {
       const p = d.palette || {};
       const out = {
         name: String(d.name || 'Your design').slice(0, 32),
-        style: ['lantern', 'pumpkin', 'tuck'].includes(d.style) ? d.style : 'tuck',
+        style: ['custom', 'lantern', 'pumpkin', 'tuck'].includes(d.style) ? d.style : 'custom',
+        shape: cleanShape(d.shape),
         palette: { bg: HEX.test(p.bg) ? p.bg : '#8a1c2b', bg2: HEX.test(p.bg2) ? p.bg2 : '#a8293a', accent: HEX.test(p.accent) ? p.accent : '#f2c14e', ink: HEX.test(p.ink) ? p.ink : '#fff6e0' },
         greeting: String(d.greeting || '').slice(0, 28),
         glyph: [...String(d.glyph || '')].slice(0, 2).join(''),
         pattern_svg: cleanSvg(d.pattern_svg, 4000),
         emblem_svg: cleanSvg(d.emblem_svg, 9000),
         paper_cut: !!d.paper_cut,
+        window_shapes: (Array.isArray(d.window_shapes) ? d.window_shapes : []).filter(x => WIN.includes(x)).slice(0, 3),
         why: String(d.why || '').slice(0, 300),
         model, modelName: cat.get(model).name
       };
